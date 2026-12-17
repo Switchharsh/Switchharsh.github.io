@@ -1,6 +1,6 @@
 """Run with python -m unittest discover -s tests -v.
 
-Requires beautifulsoup4, Pillow, pypdf and Playwright.
+Requires beautifulsoup4, pypdf, pypdfium2 and Playwright.
 Run only static checks with python tests/test_site.py ContentTests -v.
 BrowserTests also require Chrome or Playwright Chromium; do not run them where
 browser automation is prohibited. Set BROWSER_EXECUTABLE to override Chrome.
@@ -17,6 +17,7 @@ from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
+import pypdfium2
 from playwright.sync_api import sync_playwright
 
 
@@ -79,14 +80,13 @@ class ContentTests(unittest.TestCase):
                 self.assertAlmostEqual(float(page.mediabox.width), 210 * 72 / 25.4, delta=1)
                 self.assertAlmostEqual(float(page.mediabox.height), 297 * 72 / 25.4, delta=1)
         page_one = " ".join(reader.pages[0].extract_text().split())
-        profile = page_one.split("Profile", 1)[1].split("Education", 1)[0]
-        self.assertIn("CT classification", profile)
-        self.assertIn("CT report generation", profile)
-        self.assertIn("MICCAI VLM3D 2026", profile)
-        self.assertIn("evidence verification", profile.lower())
-        self.assertIn("first-place system among 37 teams", profile)
-        self.assertIn("CLEF CheckThat! 2026", profile)
-        self.assertIn("Hugging Face", page_one.split("Profile", 1)[0])
+        summary = page_one.split("Summary", 1)[1].split("Experience", 1)[0]
+        self.assertIn("CT contributor", summary)
+        self.assertIn("VLM3D", summary)
+        self.assertIn("evidence verification", summary.lower())
+        self.assertIn("first-place system among 37 teams", summary)
+        self.assertIn("CLEF CheckThat! 2026", summary)
+        self.assertIn("huggingface.co/suitch", page_one.split("Summary", 1)[0])
         uris = [reference.get_object().get("/A", {}).get("/URI")
                 for reference in reader.pages[0].get("/Annots", [])]
         self.assertIn("https://huggingface.co/suitch", uris)
@@ -95,13 +95,67 @@ class ContentTests(unittest.TestCase):
         reader = PdfReader(ROOT / "downloads/harsh-khandelwal-cv.pdf")
         text = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
         for expected in ("Associate Consultant", "Java and SQL",
-                         "process-automation", "led a small delivery team",
+                         "process automation", "led a small delivery team",
                          "limited operational pilot", "company-wide rollout",
                          "prototype", "50,183", "+0.165 CRG", "0.7628",
                          "0.2023", "0.2787", "37.8%", "April 2027", "German B1",
-                         "7,127 development / 3,039 validation"):
+                         "patient-grouped training, development and validation splits",
+                         "checkpoint selection; not an independent held-out test"):
             with self.subTest(content=expected):
                 self.assertIn(expected, text)
+
+    def test_cv_machine_readability_and_hierarchy(self):
+        path = ROOT / "downloads/harsh-khandelwal-cv.pdf"
+        reader = PdfReader(path)
+        with pypdfium2.PdfDocument(path) as document:
+            for page_number, page in enumerate(reader.pages):
+                extracted = page.extract_text()
+                rendered_page = document[page_number]
+                try:
+                    text_page = rendered_page.get_textpage()
+                    try:
+                        alternate = text_page.get_text_range()
+                        width, height = rendered_page.get_size()
+                        for rectangle in range(text_page.count_rects()):
+                            left, bottom, right, top = text_page.get_rect(rectangle)
+                            self.assertGreaterEqual(left, 35)
+                            self.assertLessEqual(right, width - 35)
+                            self.assertGreaterEqual(bottom, 30)
+                            self.assertLessEqual(top, height - 30)
+                    finally:
+                        text_page.close()
+                finally:
+                    rendered_page.close()
+                for text in (extracted, alternate):
+                    self.assertNotIn("\ufffd", text)
+                    self.assertNotIn("Sept", text)
+                required = (
+                    ("Summary", "Experience", "Siemens Energy", "National Instruments",
+                     "Institute of Microwaves", "Adnate IT Solutions", "Education", "Technical Skills")
+                    if page_number == 0 else
+                    ("Selected Publications", "Selected Research", "VLM3D: CT", "Claim2Source: Evidence",
+                     "ReXGroundingCT: Locating", "PsyTrain: Virtual")
+                )
+                for text in (extracted, alternate):
+                    positions = [text.index(term) for term in required]
+                    self.assertEqual(positions, sorted(positions))
+                sizes = []
+                page.extract_text(visitor_text=lambda text, cm, tm, font, size:
+                                  sizes.append(size) if text.strip() else None)
+                self.assertGreaterEqual(min(sizes), 9.9)
+                self.assertTrue(any(size >= 10.9 for size in sizes))
+        plain = " ".join(page.extract_text() for page in reader.pages)
+        for url in ("https://github.com/Switchharsh", "https://huggingface.co/suitch",
+                    "https://linkedin.com/in/harsh-khandelwal", "https://arxiv.org/abs/2607.04043",
+                    "https://arxiv.org/abs/2607.15875"):
+            self.assertIn(url, plain)
+        self.assertIn("equal contribution", plain)
+        links = [reference.get_object().get("/A", {}).get("/URI")
+                 for page in reader.pages for reference in page.get("/Annots", [])]
+        for url in ("mailto:deharshkhandelwal@gmail.com", "https://arxiv.org/abs/2607.04043",
+                    "https://arxiv.org/abs/2607.15875"):
+            self.assertIn(url, links)
+        self.assertIn("Associate Consultant, then Consultant", plain)
 
     def test_assets_anchors_and_semantics(self):
         for filename in PAGES:

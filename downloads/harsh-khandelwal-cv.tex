@@ -1,27 +1,19 @@
-\documentclass[a4paper,10pt]{article}
-\usepackage[empty]{fullpage}
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=18mm]{geometry}
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage[T1]{fontenc}
 \usepackage{charter}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{20,58,100}
+\usepackage[colorlinks=true,urlcolor=linkblue]{hyperref}
 \input{glyphtounicode}
 \pdfgentounicode=1
 \pdfinfoomitdate=1
 \pdftrailerid{}
-\hypersetup{
-  pdftitle={Harsh Khandelwal - Curriculum Vitae},
-  pdfauthor={Harsh Khandelwal},
-  pdfsubject={Machine learning, applied AI and software engineering},
-  pdfcreator={LaTeX},
-  pdfproducer={pdfTeX}
-}
-\addtolength{\oddsidemargin}{-0.35in}
-\addtolength{\evensidemargin}{-0.35in}
-\addtolength{\textwidth}{0.7in}
-\addtolength{\topmargin}{-0.35in}
-\addtolength{\textheight}{0.7in}
+\hypersetup{pdftitle={Harsh Khandelwal - Curriculum Vitae},pdfauthor={Harsh Khandelwal},
+  pdfsubject={Machine learning, applied AI and software engineering},pdfcreator={LaTeX},pdfproducer={pdfTeX}}
 \pagestyle{empty}
 \urlstyle{same}
 \raggedright
@@ -30,136 +22,115 @@
 \setlength{\parskip}{3pt}
 \titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
 \titlespacing*{\section}{0pt}{9pt}{5pt}
-\setlist[itemize]{leftmargin=1.2em,topsep=3pt,itemsep=2pt,parsep=0pt}
-\newcommand{\role}[3]{\textbf{#1}\hfill{\small #2}\\{\small #3}\par}
-\newcommand{\project}[2]{\textbf{#1}\\{\small\textit{#2}}\par}
+\setlist[itemize]{leftmargin=1.2em,topsep=3pt,itemsep=3pt,parsep=0pt}
+\newcommand{\role}[3]{\textbf{#1}\hfill #2\\\textbf{#3}\par}
+\newcommand{\project}[2]{\textbf{#1}\par{\small #2}\par}
 
 \begin{document}
 \begin{center}
-  {\LARGE\textbf{Harsh Khandelwal}}\\[4pt]
+  {\LARGE\textbf{Harsh Khandelwal}}\\[3pt]
   Erlangen, Germany $|$ \href{mailto:deharshkhandelwal@gmail.com}{deharshkhandelwal@gmail.com}\\[2pt]
-  \href{https://switchharsh.github.io}{switchharsh.github.io} $|$
-  \href{https://linkedin.com/in/harsh-khandelwal}{LinkedIn} $|$
-  \href{https://github.com/Switchharsh}{GitHub} $|$
-  \href{https://huggingface.co/suitch}{Hugging Face}
+  {\small\url{https://switchharsh.github.io} $|$ \url{https://github.com/Switchharsh}\\
+  \url{https://linkedin.com/in/harsh-khandelwal} $|$ \url{https://huggingface.co/suitch}}
 \end{center}
 
-\section{Profile}
-Machine learning engineer and researcher working on applied AI, medical imaging and enterprise software.
-Experience in data applications, model evaluation, multimodal systems and evidence retrieval.
-Contributed to CT classification and CT report generation in the FAU teams achieving \textbf{three first places and one second place} at MICCAI VLM3D 2026;
-led evidence verification for TU Dresden's \textbf{first-place system among 37 teams} at CLEF CheckThat! 2026.
-Named inventor on a US patent application filed during an internship at National Instruments.\\
+\section{Summary}
+ML engineer and researcher combining over two years of Java/SQL software delivery with applied AI
+and medical-imaging research. Named inventor on a US patent application; CT contributor to winning VLM3D teams;
+led evidence verification for the first-place system among 37 teams at CLEF CheckThat! 2026.
+
 \textbf{Availability:} Full-time from April 2027. \textbf{Languages:} English C1, German B1.
 
+\section{Experience}
+\role{Siemens Energy, Nuremberg}{Oct 2025 -- Present}{Working Student, Data Science \& Process Automation}
+\begin{itemize}
+  \item Primary developer of \textbf{ERV}, a SAP-backed Snowflake/Streamlit application with prioritized
+  procurement/production reviews and tracked follow-ups; in a \textbf{limited operational pilot}.
+  \item Improved \textbf{Expert Copilot} knowledge profiles, citations and automated evaluations;
+  tested and approved for company-wide rollout, with deployment pending.
+  \item Built an \textbf{offer-calculation prototype}: Excel/direct inputs to service costs and Word/PDF
+  offers. Proposed for further development; not currently in active development.
+\end{itemize}
+
+\role{National Instruments / Emerson, Dresden}{Feb 2025 -- Sep 2025}{AI Intern}
+\begin{itemize}
+  \item Named inventor on the \textbf{Fast Signature Matching US patent application}; submitted two
+  invention disclosures and presented at NI Tech Austin.
+  \item Built a manufacturing-debug assistant achieving \textbf{80\% top-1 matching accuracy on held-out
+  data}, securing pilot funding. Full dataset: approximately 3,000--5,000 rows / 100 distinct error types.
+  \item Implemented ensemble drift detection against a digital-twin baseline for hardware/firmware shifts.
+\end{itemize}
+
+\role{Institute of Microwaves and Photonics, FAU}{Jun 2024 -- Dec 2024}{Student Assistant, ML / Radar}
+\begin{itemize}
+  \item Developed radar-based human pose estimation with ray-tracing-enhanced datasets and evaluated
+  lightweight models to reduce recurrent-neural-network inference time.
+\end{itemize}
+
+\role{Adnate IT Solutions, Jaipur}{May 2021 -- Sep 2023}{Associate Consultant, then Consultant}
+\begin{itemize}
+  \item Built \textbf{Java and SQL} enterprise software and process automation for a major Indian
+  private-sector bank; led a small delivery team using Git and Agile practices.
+\end{itemize}
+
 \section{Education}
-\role{Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg}{Expected Mar 2027}{M.Sc. in Autonomy Technologies --- AI and Robotics focus}
-Thesis: \textit{From Scan to Report: Detecting, Segmenting and Reporting Findings in Chest CT}.
-Submitted Nov 2026; grade: \textbf{1.0}.
-
-\role{National Institute of Technology Delhi}{2020}{B.Tech. in Electrical and Electronics Engineering}
-
-\section{Industry and Applied Research Experience}
-\role{Working Student, Data Science \& Process Automation}{Oct 2025 -- Present}{Siemens Energy --- Nuremberg}
-\begin{itemize}
-  \item Primary developer of \textbf{ERV (Early Risk Visibility)}, a SAP-backed application for prioritized
-  procurement and production risks with tracked follow-ups; in a limited operational pilot.
-  \item Improved the existing \textbf{Expert Copilot} agent with knowledge profiles, citations and automated
-  evaluations; tested and approved for company-wide rollout, not yet live.
-  \item Built and tested an \textbf{offer-calculation workbench prototype} with Excel imports, direct entry,
-  service costs and Word/PDF output; proposed for further development, not in active development.
-\end{itemize}
-{\small\textit{Stack: Python, Snowflake, Snowpark, Streamlit, SQL, GitLab CI/CD, Copilot Studio, SharePoint.}}
-
-\role{AI Intern}{Feb 2025 -- Sept 2025}{National Instruments, Emerson --- Dresden}
-\begin{itemize}
-  \item Named inventor on a US patent application for \textbf{Fast Signature Matching}; submitted two
-  invention disclosures and presented the algorithms at the NI Tech Austin conference.
-  \item Built a manufacturing-debug assistant using statistical similarity search over graphical data;
-  achieved \textbf{80\% top-1 matching accuracy on held-out data} and secured pilot funding. The full
-  dataset comprised approximately 3,000--5,000 rows across roughly 100 distinct error types.
-  \item Implemented ensemble drift detection against a digital-twin baseline to identify hardware- and
-  firmware-induced shifts for predictive maintenance.
-\end{itemize}
-
-\role{Student Assistant, ML/Radar}{Jun 2024 -- Dec 2024}{Institute of Microwaves and Photonics, FAU --- Erlangen}
-\begin{itemize}
-  \item Developed radar-based human pose estimation using ray-tracing-enhanced datasets and evaluated
-  lightweight architectures to reduce RNN inference time.
-\end{itemize}
-
-\role{Associate Consultant $\rightarrow$ Consultant}{May 2021 -- Sept 2023}{Adnate IT Solutions Ltd --- Jaipur, India}
-\begin{itemize}
-  \item Developed \textbf{Java and SQL} enterprise software and process-automation solutions for a major
-  Indian private-sector bank; led a small delivery team using Git and Agile practices.
-\end{itemize}
+\textbf{M.Sc. Autonomy Technologies, FAU Erlangen-N\"urnberg}\hfill Expected Mar 2027\\
+Thesis: \textit{From Scan to Report: Detecting, Segmenting and Reporting Findings in Chest CT}.\\
+Submitted Nov 2026; \textbf{grade 1.0}.\\
+\textbf{B.Tech. Electrical and Electronics Engineering, NIT Delhi}\hfill 2020
 
 \section{Technical Skills}
-\textbf{Programming:} Python, SQL, Java, JavaScript.\\
-\textbf{ML and evaluation:} PyTorch, Hugging Face, scikit-learn, VLMs, LoRA/QLoRA, retrieval and LLM verification.\\
-\textbf{Applications:} Snowflake, Snowpark, Streamlit, Copilot Studio, SharePoint, Node.js, three.js, WebXR.\\
-\textbf{Infrastructure:} Git, GitLab CI/CD, Docker, Slurm/HPC, distributed training, MLflow.
+\textbf{Languages:} Python, SQL, Java, JavaScript.\\
+\textbf{ML:} PyTorch, Hugging Face, vision-language models, RAG, LoRA/QLoRA, evaluation.\\
+\textbf{Data and systems:} Snowflake, Snowpark, Streamlit, Copilot Studio, SharePoint, GitLab CI/CD,
+Docker, Slurm/HPC, distributed training.
 
 \newpage
-\section{Selected Research and Engineering Projects}
-\project{PsyTrain: AI Patient for Psychiatric History-Taking}{Healthcare Hackathon Bayern, Erlangen --- Nov 2026; challenge partner: OTH Amberg-Weiden}
-\begin{itemize}
-  \item Built the multimodal patient's orchestrator for conversation memory, behavioral modes,
-  response generation and feedback across interview turns.
-  \item Implemented a configurable 3D persona with gaze, posture, facial expressions, voice interaction
-  and lip-sync; integrated live behavioral hints and MIRROR transcript feedback.
-  \item Added safety controls for suicide, self-harm and harm-to-others questions, and filtering of
-  stage directions and unsafe speech artifacts before audio output.
-\end{itemize}
-{\small\textit{Claude, Amazon Bedrock, Node.js, three.js, WebXR.}}
-
-\project{VLM3D 2026 at MICCAI: 3D Abnormality Classification}{Collaborative research --- FAU Erlangen-N\"urnberg}
-\begin{itemize}
-  \item Contributed to \textbf{CT classification and CT report generation}; the wider FAU teams placed first
-  in CT classification, CT report generation and MR report generation, and second in MR classification.
-  \item Benchmarked \textbf{eight frozen encoders}, volumetric and slice-based, in the thesis CT-RATE study:
-  50,183 volumes (40,017 training / 7,127 development / 3,039 validation).
-  \item Reduced projected storage from 13 TB to 260 GB using memory-mapped FP16 storage across
-  20 concurrent Slurm GPU tasks.
-\end{itemize}
-
-\project{VLM3D 2026 at MICCAI: CT Report Generation}{Collaborative research --- FAU Erlangen-N\"urnberg}
-\begin{itemize}
-  \item Evaluated a two-stage pipeline classifying 18 CT findings before report generation, exceeding
-  the 3B baseline by \textbf{+0.165 CRG}.
-  \item Improved classifier-driven report quality from 0.51 to \textbf{0.56 CRG} through deterministic
-  sentence-level corrections.
-\end{itemize}
-
-\project{Multilingual Evidence Retrieval with Entity-Based Reranking}{Collaborative research --- TU Dresden}
-\begin{itemize}
-  \item Led \textbf{LLM-based evidence verification} for Claim2Source, the first-place system among 37 teams
-  at CLEF CheckThat! 2026; the team's system improved the official score by 75\% over baseline.
-  \item The final multilingual system achieved MRR@5 = 0.7628 across English, German and French claims.
-\end{itemize}
-
-\project{ReXGroundingCT: Text-Conditioned 3D Grounding in Chest CT}{Led experiments end to end --- FAU Erlangen-N\"urnberg}
-\begin{itemize}
-  \item Improved mean Dice per case from \textbf{0.2023 (unadapted VoxTell) to 0.2787 (head-adapted)},
-  a \textbf{37.8\% relative gain}, on 200 ReXGroundingCT validation cases / 381 findings. These cases also
-  informed development and checkpoint selection; this was not an independent held-out evaluation.
-  \item Distributed training and NVMe staging achieved a 7x speedup.
-\end{itemize}
-
-\project{Multi-Agent Research Assistant with Built-in Verification}{Google ADK, Vertex AI, Cloud Run}
-\begin{itemize}
-  \item Built a research assistant with sandboxed hypothesis testing, evidence checks, known-good test
-  gates, isolated code execution and per-run cost tracking.
-\end{itemize}
-
 \section{Selected Publications}
 \begin{itemize}
   \item Schreieder, T., \textbf{Khandelwal, H.}, Zhong, Y.-L., F\"arber, M.
-  ``Claim2Source at CheckThat! 2026.'' \textit{CLEF 2026 Working Notes}. arXiv:2607.04043.
+  ``Claim2Source at CheckThat! 2026.'' CLEF 2026 Working Notes.\\
+  \url{https://arxiv.org/abs/2607.04043}
   \item Schreieder, T., \textbf{Khandelwal, H.}, Zhong, Y.-L., F\"arber, M.
-  ``Scientific Claim-Source Retrieval Revisited.'' \textit{Best of CLEF Labs}, Springer LNCS 17087. arXiv:2607.15875.
-  \item \textbf{Khandelwal, H.} et al.
-  ``Evaluation of Medical Vision-Language Models for Automated Thoracic CT Report Generation.''
-  Poster, BAIOSPHERE MEDICAL 2026.
+  ``Scientific Claim-Source Retrieval Revisited.'' Best of CLEF 2025 Labs, Springer LNCS 17087.\\
+  \url{https://arxiv.org/abs/2607.15875}
+  \item \textbf{Khandelwal, H.} and Weber, F. (equal contribution), et al.
+  ``Evaluation of Medical Vision-Language Models for Automated Thoracic CT Report Generation
+  on a German Clinical Dataset.'' Poster, BAIOSPHERE MEDICAL 2026.\\
+  \href{https://switchharsh.github.io/\#papers}{Poster: switchharsh.github.io/\#papers}
 \end{itemize}
+
+\section{Selected Research and Engineering Projects}
+\project{VLM3D: CT Classification and Report Generation}{FAU Erlangen-N\"urnberg | PyTorch, Slurm, vision-language models}
+\begin{itemize}
+  \item Contributed to \textbf{CT classification and CT report generation}. Wider FAU team awards at
+  MICCAI VLM3D 2026: three first places and one second place across CT/MR tracks.
+  \item Thesis study: benchmarked \textbf{eight frozen encoders}, volumetric and slice-based, on 50,183
+  CT-RATE scans with patient-grouped training, development and validation splits.
+  \item Reduced projected storage from \textbf{13 TB to 260 GB} using memory-mapped FP16 across
+  20 concurrent Slurm GPU tasks. Evaluated a classify-then-assemble pipeline exceeding the
+  report-generation baseline by +0.165 CRG.
+\end{itemize}
+
+\project{Claim2Source: Evidence Verification for Multilingual Retrieval}{Collaborative research, TU Dresden | RAG, reranking, LLM verification}
+\begin{itemize}
+  \item \textbf{Led evidence verification} for the first-place system among 37 teams at CLEF CheckThat! 2026.
+  The team's system achieved MRR@5 = 0.7628 across English, German and French, 75\% above baseline.
+\end{itemize}
+
+\project{ReXGroundingCT: Locating Report Findings in 3D CT}{Thesis experiments led end to end, FAU | VoxTell, distributed training}
+\begin{itemize}
+  \item Adapted VoxTell's text-to-mask head: mean Dice per case \textbf{0.2023 to 0.2787}, a
+  \textbf{37.8\% relative gain} over the unadapted model on 200 validation cases / 381 findings.
+  These cases also informed development and checkpoint selection; not an independent held-out test.
+  \item Distributed training and NVMe staging achieved a 7x speedup.
+\end{itemize}
+
+\project{PsyTrain: Virtual Patient for Psychiatric Interviews}{Healthcare Hackathon Bayern, Erlangen, Nov 2026 | OTH Amberg-Weiden challenge partner}
+\begin{itemize}
+  \item Built the conversation orchestrator and behavior-linked 3D persona in a team prototype with
+  voice interaction, interview feedback and safety controls. Tools: Claude on Amazon Bedrock, Node.js,
+  three.js, WebXR.
+\end{itemize}
+
 \end{document}
