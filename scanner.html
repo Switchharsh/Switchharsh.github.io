@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Harsh Khandelwal: ML researcher in Erlangen working on 3D medical imaging, vision-language models and retrieval. Scanner view of the portfolio.">
+    <meta name="description" content="Harsh Khandelwal: applied AI and business applications at Siemens Energy, medical imaging and retrieval research. Scanner view of the portfolio.">
     <meta name="theme-color" content="#0b0c0e">
+    <link rel="canonical" href="https://switchharsh.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Harsh Khandelwal — ML Research Engineer">
+    <meta property="og:description" content="Applied AI and business automation at Siemens Energy. Research in medical imaging, vision-language models and retrieval.">
+    <meta property="og:url" content="https://switchharsh.github.io/scanner.html">
+    <meta property="og:image" content="https://switchharsh.github.io/images/portrait.jpg">
+    <meta property="og:image:alt" content="Painted portrait of Harsh Khandelwal">
     <title>Harsh Khandelwal — Scanner view</title>
+    <script src="view.js"></script>
     <script>
         // apply the saved light/dark choice before first paint
         try { if (localStorage.getItem('hk-scan-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
@@ -21,18 +29,29 @@
     <header class="bar">
         <span class="bar-id">KHANDELWAL, HARSH</span>
         <nav class="tabs" aria-label="Sections">
-            <a href="#s1" data-series="1"><b>S1</b>History</a>
-            <a href="#s2" data-series="2"><b>S2</b>Findings</a>
-            <a href="#s3" data-series="3"><b>S3</b>Prior studies</a>
-            <a href="#s4" data-series="4"><b>S4</b>Incidental</a>
-            <a href="#s5" data-series="5"><b>S5</b>Attachments</a>
-            <a href="#s6" data-series="6"><b>S6</b>Impression</a>
+            <a href="#s1" data-series="1"><b>S1</b>About</a>
+            <a href="#s2" data-series="2"><b>S2</b>Research</a>
+            <a href="#s3" data-series="3"><b>S3</b>Experience</a>
+            <a href="#s4" data-series="4"><b>S4</b>Models</a>
+            <a href="#s5" data-series="5"><b>S5</b>Recognition</a>
+            <a href="#s6" data-series="6"><b>S6</b>Contact</a>
         </nav>
         <a class="tool tool--switch" href="index.html?view=poster" data-view="poster">⇄ Poster view</a>
         <button class="tool" id="theme" type="button" aria-label="Switch between dark reading room and light daylight mode">Daylight</button>
     </header>
 
-    <div class="layout">
+    <main class="layout report" id="report" tabindex="-1">
+        <div class="report-head">
+            <p class="exam">Exam: portfolio, non-contrast · Reason: “who is this?”</p>
+            <h1>Harsh Khandelwal</h1>
+            <p class="tagline">ML research engineer building practical AI tools at Siemens Energy and researching medical imaging at FAU. Based in Erlangen, Germany.</p>
+            <div class="hero-actions" aria-label="Explore my work">
+                <a href="#siemens-energy">Industry work</a>
+                <a href="#s2">Research</a>
+                <a href="downloads/harsh-khandelwal-cv.pdf" download>Download CV (PDF)</a>
+                <a href="#s6">Contact</a>
+            </div>
+        </div>
         <div class="viewer" id="viewer">
             <picture>
                 <source srcset="images/portrait.webp" type="image/webp">
@@ -49,24 +68,20 @@
             </div>
         </div>
 
-        <main class="report" id="report">
-            <div class="report-head">
-                <p class="exam">Exam: portfolio, non-contrast · Reason: “who is this?”</p>
-                <h1>Harsh Khandelwal</h1>
-                <p class="tagline">ML researcher in Erlangen, working on 3D medical imaging, vision-language models and retrieval.</p>
-            </div>
+        <div class="report-body">
 
             <section class="series" id="s1" data-series="1" data-name="Clinical history">
                 <p class="label">S1 <span>Clinical history</span></p>
                 <h2>About</h2>
-                <p class="lead">I’m finishing my Master’s in Autonomy Technologies at FAU Erlangen–Nürnberg. I just handed in my thesis, which asks how well today’s AI models can read a chest CT scan: spotting what’s wrong, showing where it is, and writing it up as a report.</p>
-                <p>I’m still early in my research career, and most of what I know I’ve learned working in teams with people I could learn a lot from. The part I enjoy most is checking whether something really works: running one more experiment, or finding out that a good score was good for the wrong reason.</p>
-                <p>Before my Master’s I spent two years building software at a company in India, and I still like making things people actually use, from tools at work to small apps I build for myself.</p>
+                <p class="lead">I completed my Master’s thesis at FAU Erlangen–Nürnberg in November 2026, graded 1.0. It asks how well AI can find abnormalities in chest CT scans, locate them and describe them in a report. I expect to complete my M.Sc. in Autonomy Technologies in March 2027.</p>
+                <p>I like checking whether something really works: running one more experiment, or finding out that a good score was good for the wrong reason. Collaborative research has shaped how I build and evaluate models.</p>
+                <p>Before my Master’s, I spent two years building enterprise software in India. I still enjoy making tools people use, from applications at work to small personal projects.</p>
                 <dl class="facts">
-                    <div><dt>Now</dt><dd>Data Science Working Student, Siemens Energy, Nuremberg</dd></div>
+                    <div><dt>Now</dt><dd>Working Student, Data Science &amp; Process Automation, Siemens Energy, Nuremberg</dd></div>
+                    <div><dt>Available</dt><dd>Full-time from April 2027</dd></div>
                     <div><dt>Study</dt><dd>M.Sc. Autonomy Technologies, FAU Erlangen–Nürnberg, expected March 2027</dd></div>
-                    <div><dt>Awards</dt><dd>3× first place and 1× second, VLM3D Challenge at MICCAI 2026</dd></div>
-                    <div><dt>Languages</dt><dd>English C1, German A2</dd></div>
+                    <div><dt>Awards</dt><dd>FAU teams: 3× first place and 1× second, VLM3D at MICCAI 2026; my contributions: CT tracks</dd></div>
+                    <div><dt>Languages</dt><dd>English C1, German B1</dd></div>
                 </dl>
             </section>
 
@@ -77,11 +92,11 @@
                 <div class="study">
                     <p class="venue">Master’s thesis · FAU, AIBE / IDEA Lab · submitted November 2026 · graded 1.0</p>
                     <h3>From Scan to Report: Detecting, Segmenting and Reporting Findings in Chest CT</h3>
-                    <p>Reading a chest CT means three things: detecting the abnormalities, locating them, and writing them up in a report. The thesis takes each step in turn and measures where the current state of the art actually stands, on CT-RATE and ReXGroundingCT. Across all three, task design and the choice of metric change how pretrained encoders should be used, and judging clinical accuracy still needs unseen data and expert review.</p>
+                    <p>Can an AI system identify a chest abnormality, show where it is, and write an accurate report? I evaluated all three steps on CT-RATE and ReXGroundingCT. The central lesson: a strong benchmark score is not enough to establish clinical accuracy; unseen data and expert review still matter.</p>
                     <ol>
-                        <li><a href="#f-vlm3d">Detecting</a><span>8 frozen CT encoders compared; attention over FlexiCT tokens reaches 0.8695 AUROC</span></li>
-                        <li><a href="#f-grounding">Segmenting</a><span>adapting VoxTell’s text-to-mask head raises Dice by 37.8%</span></li>
-                        <li><a href="#f-vlm3d">Reporting</a><span>CRG can’t tell whether a report reflects the scan; GREEN and CRIMSON can</span></li>
+                        <li><a href="#f-vlm3d">Detecting</a><span>8 frozen encoders compared on CT-RATE; attention over FlexiCT tokens reaches 0.8695 AUROC</span></li>
+                        <li><a href="#f-grounding">Segmenting</a><span>37.8% relative mean-Dice gain over unadapted VoxTell on development/validation cases</span></li>
+                        <li><a href="#f-vlm3d">Reporting</a><span>Testing whether report metrics reward scan-grounded content rather than plausible text</span></li>
                     </ol>
                     <p class="sup">Supervised by Prof. Dr. Bernhard Kainz and Dr. Johanna Müller.</p>
                 </div>
@@ -92,42 +107,48 @@
                         <div>
                             <h3>VLM3D: 3D CT and MR classification and report generation</h3>
                             <span class="meas">3× 1st, 1× 2nd</span><p class="meta">MICCAI 2026 · FAU team · PyTorch, Slurm, MIL, VLMs</p>
-                            <p>Part of the FAU teams that won CT abnormality classification, CT report generation and MR report generation, and placed second in MR abnormality classification (<a href="#s5">certificates</a>). I built a benchmarking framework comparing 10 3D image-encoder families on 50,183 chest CT volumes, cutting storage from a projected 13 TB to 260 GB. For reports, I showed that end-to-end generators were barely grounded in the scan, and that a classify-then-assemble pipeline beat the baseline by +0.165 CRG.</p>
+                            <p class="project-summary">Finding abnormalities in 3D scans and turning them into reports. I contributed to CT classification and CT report generation, building the benchmarking framework and evaluating scan-grounded reports. The wider FAU teams earned three wins and one second place across CT and MR tracks (<a href="#s5">certificates</a>).</p>
+                            <details class="project-details"><summary>Benchmark results</summary><p>My thesis comparison evaluated eight frozen encoders, including volumetric and slice-based models, for 18-label CT-RATE classification across 50,183 scans with patient-grouped splits. The broader work reduced projected storage from 13 TB to 260 GB. A classify-then-assemble report pipeline exceeded the baseline by +0.165 CRG.</p></details>
                         </div>
                     </li>
                     <li class="finding">
                         <div>
                             <h3><a href="https://github.com/faerber-lab/CheckThat2026" target="_blank" rel="noopener">Claim2Source</a></h3>
                             <span class="meas">1st of 37</span><p class="meta">CLEF CheckThat! 2026 · TU Dresden · RAG, reranking</p>
-                            <p>Multilingual retrieval of the scientific paper behind a claim made on social media. I implemented the LLM-based evidence verification that delivered the decisive score gain; the final system reached MRR@5 = 0.7628 across English, German and French and improved on the baseline by 75%. Co-authored <a href="#papers">two CLEF papers</a>.</p>
+                            <p class="project-summary">Finding the scientific paper behind a social-media claim. I led evidence verification for the team’s first-place retrieval system, covering English, German and French, and co-authored <a href="#papers">two CLEF papers</a>.</p>
+                            <details class="project-details"><summary>Retrieval results</summary><p>The final system reached MRR@5 = 0.7628 and improved on the baseline by 75%. LLM-based evidence verification delivered the decisive score gain.</p></details>
                         </div>
                     </li>
                     <li class="finding" id="f-grounding">
                         <div>
                             <h3>Text-conditioned 3D grounding in chest CT</h3>
-                            <span class="meas">11th of 53</span><p class="meta">ReXGroundingCT · FAU · VoxTell, DDP, HPC</p>
-                            <p>Locating findings from a radiology report inside the 3D scan. Freezing the VoxTell backbone and training only the grounding head lifted leaderboard Dice from 0.280 to 0.332. Analysis showed missed lesions, not mask quality, were the bottleneck. Distributed training with NVMe staging raised GPU utilisation from 10% to 95%, a 7× speedup.</p>
+                            <span class="meas">37.8% relative mean-Dice gain · development/validation</span><p class="meta">Experiments led end to end, FAU · VoxTell, DDP, HPC</p>
+                            <p class="project-summary">Locating a finding described in a radiology report inside a 3D scan. I led adaptation, training and evaluation of VoxTell’s localization component end to end. The experiments improved mean Dice per case by 37.8% relative to unadapted VoxTell on development/validation data.</p>
+                            <details class="project-details"><summary>Model and evaluation scope</summary><p>Mean Dice per case increased from 0.2023 to 0.2787 after adapting the text-to-mask head (sliding-window step 0.5). Evaluation used 200 ReXGroundingCT validation cases with 381 findings, also used for development and checkpoint selection—not an independent held-out test. Adaptation used 2,992 training scans.</p></details>
                         </div>
                     </li>
-                    <li class="finding">
+                    <li class="finding" id="f-translation">
                         <div>
                             <h3><a href="https://github.com/Switchharsh/german_medical_translator" target="_blank" rel="noopener">Clinical safety in radiology translation</a></h3>
-                            <span class="meas">45% corrupted</span><p class="meta">13 systems · 296 reports · MT evaluation</p>
-                            <p>Benchmarked 13 translation systems on 296 German–English radiology reports. Fluent output can still flip a negation or drop a measurement: BLEU mis-ranks clinical safety, while claim-entailment and GREEN checks catch factual corruption far better (AUC 0.84–0.92).</p>
+                            <span class="meas">45% corrupted by the top-BLEU system</span><p class="meta">13 systems · 296 reports · MT evaluation</p>
+                            <p class="project-summary">A fluent translation can still reverse a diagnosis or lose a measurement. I benchmarked 13 systems on 296 German–English radiology reports and found that checks for factual accuracy were more useful for assessing clinical safety than a conventional translation score.</p>
+                            <details class="project-details"><summary>Evaluation results</summary><p>The top-BLEU system corrupted 45% of reports. Claim-entailment and GREEN checks detected factual corruption more reliably, with reported AUC values of 0.84–0.92.</p></details>
                         </div>
                     </li>
                     <li class="finding">
                         <div>
                             <h3>Medical VLMs on real German CT reports</h3>
                             <span class="meas">956 scans</span><p class="meta">University Hospital Erlangen &amp; FAU · VLMs, evaluation</p>
-                            <p>Evaluated four state-of-the-art medical vision-language models (MedM-VL, MedGemma-27B, CT-CHAT, COLIPRI) on 956 thoracic CT volumes with German free-text reports. Models built specifically for thoracic CT clearly beat broader medical VLMs, but scores stayed low overall. Presented at BAIOSPHERE MEDICAL 2026 (<a href="#papers">poster</a>).</p>
+                            <p class="project-summary">Testing whether medical AI can write reports from real chest CT scans. I evaluated four models on 956 scans with German reports: chest-CT specialists outperformed broader medical models, but overall scores remained low. Presented at BAIOSPHERE MEDICAL 2026 (<a href="#papers">poster</a>).</p>
+                            <details class="project-details"><summary>Models evaluated</summary><p>Compared MedM-VL, MedGemma-27B, CT-CHAT and COLIPRI on thoracic CT volumes from University Hospital Erlangen.</p></details>
                         </div>
                     </li>
                     <li class="finding">
                         <div>
                             <h3><a href="https://github.com/DEBANJANAB991/PsyTrain" target="_blank" rel="noopener">PsyTrain</a></h3>
-                            <span class="meas">Apple Vision Pro</span><p class="meta">Hackathon, OTH Amberg-Weiden · three.js, WebXR, ElevenLabs, Claude on Bedrock</p>
-                            <p>A virtual psychiatric patient for practising history-taking, made for Apple Vision Pro. Students build a case in three clicks, talk to the patient out loud in a 3D consultation room, and get turn-by-turn feedback afterwards. The patient can drift off topic or get angry, and its body language follows the conversation.</p>
+                            <span class="meas">Apple Vision Pro</span><p class="meta">Healthcare Hackathon Bayern, Erlangen · November 2026 · challenge partner: OTH Amberg-Weiden · three.js, WebXR, ElevenLabs, Claude on Bedrock</p>
+                            <p class="project-summary">A virtual patient for practising psychiatric interviews. I built the conversation orchestrator and linked the 3D persona’s behavior to the dialogue in a team prototype with spoken interaction and feedback.</p>
+                            <details class="project-details"><summary>Prototype capabilities</summary><p>Students create a case, speak to the patient in a 3D consultation room, and review turn-by-turn feedback. The patient can become distracted or angry, with expressions and body language that follow the conversation. Built for the browser and Apple Vision Pro.</p></details>
                         </div>
                     </li>
                 </ol>
@@ -137,20 +158,42 @@
                 <p class="label">S3 <span>Prior studies</span></p>
                 <h2>Work</h2>
                 <ol class="priors">
-                    <li>
+                    <li class="work-feature" id="siemens-energy">
                         <p class="date">Oct 2025 – now</p>
                         <div>
-                            <h3>Data Science Working Student</h3>
+                            <h3>Working Student, Data Science &amp; Process Automation</h3>
                             <p class="where">Siemens Energy, Nuremberg</p>
-                            <p>Built a document knowledge base over 30,000+ documents for a multi-agent RAG system answering questions about historical offers. Automated offer generation and escalation, replacing a manual process that took several days, and built a Streamlit-in-Snowflake app that turned a multi-hour SAP data task into one click. Presenter in the company-wide AI/ML community.</p>
+                            <p>I build tools that help engineering teams spot procurement risks, find expertise and prepare offers.</p>
+                            <p class="work-stack">Data engineering · Applied AI · Workflow automation</p>
                         </div>
+                        <div class="work-highlights">
+                            <article>
+                                <p class="work-label">Decision support · limited operational pilot</p>
+                                <h4>ERV — Early Risk Visibility</h4>
+                                <p>Primary developer of a SAP-backed app that turns procurement and production data into prioritized risk reviews and tracked follow-ups. Now used by internal users in a limited operational pilot.</p>
+                                <ul class="tech-tags" aria-label="ERV technologies"><li>Python</li><li>Snowflake / Snowpark</li><li>Streamlit</li><li>SQL</li><li>GitLab CI/CD</li></ul>
+                            </article>
+                            <article>
+                                <p class="work-label">Applied AI · rollout approved</p>
+                                <h4>Expert Copilot — internal expert discovery</h4>
+                                <p>Improved an existing expert-finding copilot with cleaner knowledge profiles, cited recommendations and automated answer-quality evaluations. Tested and approved for company-wide rollout; deployment is pending.</p>
+                                <ul class="tech-tags" aria-label="Expert Copilot technologies"><li>Copilot Studio</li><li>SharePoint</li><li>Python</li><li>Automated evaluation</li></ul>
+                            </article>
+                            <article>
+                                <p class="work-label">Offer workflows · prototype</p>
+                                <h4>Offer calculation and document generation</h4>
+                                <p>Built a prototype for service-cost calculations and Word/PDF offers from spreadsheets or direct inputs. Proposed for further development; not currently in active development.</p>
+                                <ul class="tech-tags" aria-label="Offer workflow formats"><li>Excel import</li><li>Word/PDF generation</li><li>Regression testing</li></ul>
+                            </article>
+                        </div>
+                        <p class="work-note">Selected contributions, described at a high level. Internal code, business data and documents are not shared here.</p>
                     </li>
                     <li>
                         <p class="date">Feb 2025 – Sep 2025</p>
                         <div>
                             <h3>AI Intern</h3>
                             <p class="where">National Instruments / Emerson, Dresden</p>
-                            <p>Inventor on a US patent application for Fast Signature Matching, plus two invention disclosures; presented the algorithms at NI Tech in Austin and received a performance bonus. Built a manufacturing debug assistant using similarity search over graphical data that reached 80% accuracy and secured funding for a pilot. Implemented ensemble drift detection against a digital-twin baseline.</p>
+                            <p>Inventor on a US patent application for Fast Signature Matching, plus two invention disclosures; presented at NI Tech in Austin. Built a manufacturing debug assistant achieving 80% top-1 matching accuracy on held-out data and securing pilot funding. Worked with approximately 3,000–5,000 total dataset rows across around 100 distinct error types—not the held-out set size. Also implemented ensemble drift detection against a digital-twin baseline.</p>
                         </div>
                     </li>
                     <li>
@@ -164,9 +207,9 @@
                     <li>
                         <p class="date">May 2021 – Sep 2023</p>
                         <div>
-                            <h3>Consultant → Associate Consultant</h3>
+                            <h3>Associate Consultant → Consultant</h3>
                             <p class="where">Adnate IT Solutions, Jaipur</p>
-                            <p>Built software and process automation for a major Indian private-sector bank, and led a team delivering several projects.</p>
+                            <p>Built Java and SQL enterprise software and process automation for a major Indian private-sector bank, and led a team delivering several projects.</p>
                         </div>
                     </li>
                 </ol>
@@ -258,10 +301,10 @@
                     <a href="https://github.com/Switchharsh" target="_blank" rel="noopener">GitHub ↗</a>
                     <a href="https://huggingface.co/suitch" target="_blank" rel="noopener">Hugging Face ↗</a>
                 </p>
-                <p class="foot">Report signed: H. Khandelwal · 2026</p>
             </section>
-        </main>
-    </div>
+            <footer class="foot">Report signed: H. Khandelwal · 2026</footer>
+        </div>
+    </main>
 
     <a class="view-switch" href="index.html?view=poster" data-view="poster">⇄ Poster view</a>
 
@@ -274,7 +317,11 @@
 
         // light / dark
         var root = document.documentElement, themeBtn = document.getElementById('theme');
-        function syncTheme() { themeBtn.textContent = root.dataset.theme === 'light' ? 'Reading room' : 'Daylight'; }
+        function syncTheme() {
+            var light = root.dataset.theme === 'light';
+            themeBtn.textContent = light ? 'Reading room' : 'Daylight';
+            themeBtn.setAttribute('aria-label', light ? 'Switch to dark reading room mode' : 'Switch to light daylight mode');
+        }
         themeBtn.addEventListener('click', function () {
             if (root.dataset.theme === 'light') { delete root.dataset.theme; store.set('hk-scan-theme', 'dark'); }
             else { root.dataset.theme = 'light'; store.set('hk-scan-theme', 'light'); }
@@ -302,7 +349,12 @@
                 entries.forEach(function (e) {
                     if (!e.isIntersecting) return;
                     var n = e.target.dataset.series;
-                    tabs.forEach(function (t) { t.classList.toggle('on', t.dataset.series === n); });
+                    tabs.forEach(function (t) {
+                        var active = t.dataset.series === n;
+                        t.classList.toggle('on', active);
+                        if (active) t.setAttribute('aria-current', 'location');
+                        else t.removeAttribute('aria-current');
+                    });
                     ovName.textContent = 'S' + n + ' · ' + e.target.dataset.name;
                     ovN.textContent = n;
                 });
@@ -310,8 +362,6 @@
             document.querySelectorAll('.series').forEach(function (s) { io.observe(s); });
         }
 
-        // remember the chosen view
-        document.querySelectorAll('[data-view]').forEach(function (a) { a.addEventListener('click', function () { store.set('hk-view', a.dataset.view); }); });
     })();
     </script>
 </body>

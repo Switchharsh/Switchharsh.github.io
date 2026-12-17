@@ -76,6 +76,9 @@ img { display: block; max-width: 100%; height: auto; }
 .hero-intro { max-width: 34rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.38; font-weight: 500; }
 mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgba(246,125,25,.7) 92%, transparent 92%); color: inherit; padding: 0 .1em; }
 .hero .facts { max-width: 34rem; margin-top: 2rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .65rem 1.25rem; margin-top: 1.5rem; font-size: .95rem; font-weight: 800; }
+.hero-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .7rem; border: 2px solid var(--navy); text-decoration: none; }
+.hero-actions a:hover { background: var(--navy); color: var(--cream); }
 
 /* Portrait hung on the wall: thick cream frame like the door frame in the painting */
 .portrait {
@@ -120,6 +123,18 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
 .job h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
 .job-meta, .project-meta { margin-top: .25rem; color: var(--muted); font-size: .95rem; }
 .job-copy { font-size: 1rem; }
+.job--featured { padding-bottom: 2rem; scroll-margin-top: 1.5rem; }
+.work-stack { margin-top: .9rem; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.work-showcase { grid-column: 1 / -1; min-width: 0; }
+.work-highlights { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+.work-highlights article { padding-top: 1rem; border-top: 3px solid var(--teal); }
+.work-label { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.work-highlights h4 { margin: .35rem 0 .6rem; font-size: 1.2rem; line-height: 1.2; }
+.work-highlights article > p:not(.work-label) { font-size: .97rem; }
+.work-highlights article > p + p { margin-top: .65rem; }
+.tech-tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+.tech-tags li { padding: .2rem .5rem; border: 1px solid var(--navy); background: rgba(15, 161, 189, .12); font-size: .78rem; font-weight: 700; line-height: 1.5; }
+.work-note { grid-column: 2 / -1; font-size: .85rem; color: var(--muted); max-width: 44rem; }
 
 /* Projects */
 .note { max-width: 40rem; margin: -1rem 0 2.5rem; color: var(--muted); }
@@ -129,7 +144,11 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
 .stat-label { display: inline-block; margin: .8rem 0 1.4rem; padding: .15rem .45rem; background: var(--yellow); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
 .project h3 { font-size: 1.55rem; font-weight: 800; font-stretch: 110%; line-height: 1.15; }
 .project h3 a::after { content: ' ↗'; color: var(--orange); }
-.project > p:last-child { margin-top: .9rem; max-width: 34rem; }
+.project-summary { margin-top: .9rem; max-width: 34rem; }
+.project-details { margin-top: 1rem; border-top: 1px dashed var(--navy); font-size: .95rem; }
+.project-details summary { cursor: pointer; padding: .65rem 0; font-weight: 700; }
+.project-details summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.project-details p { padding-bottom: .6rem; }
 
 /* Thesis feature: a teal "door" panel tying the main projects together */
 .about p + p { margin-top: 1rem; }
@@ -216,10 +235,15 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
 
 @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; }
-    .portrait { justify-self: start; width: min(78%, 380px); order: -1; }
+    .site-header { flex-wrap: wrap; }
+    .nav { flex-wrap: wrap; }
+    .portrait { justify-self: start; width: min(78%, 380px); }
+    .brand, .nav a, .socials a, .email { display: inline-flex; align-items: center; min-height: 44px; }
     .about { grid-template-columns: 1fr; }
     .job { grid-template-columns: 9rem minmax(0, 1fr); }
     .job-copy { grid-column: 2; }
+    .work-note { grid-column: 1 / -1; }
+    .work-highlights { grid-template-columns: 1fr; }
     .projects { grid-template-columns: 1fr; }
     .papers { grid-template-columns: 1fr; }
     .thesis { box-shadow: 8px 8px 0 var(--navy); }
@@ -237,6 +261,7 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
     .job-date { flex-direction: row; gap: .5rem; font-size: 1.25rem; }
     .job-date span + span::before { content: '→ '; }
     .job-copy { grid-column: auto; }
+    .work-highlights { grid-template-columns: 1fr; }
     .facts div { grid-template-columns: 5.5rem 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .poster img, .certs img { transition: none; } }
@@ -244,6 +269,7 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
 /* Switch to the scanner view (scanner.html) */
 .view-switch {
     position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    display: inline-flex; align-items: center; min-height: 44px;
     padding: .65rem 1rem; background: var(--navy); color: var(--yellow);
     font-weight: 800; font-size: .9rem; text-decoration: none;
     box-shadow: 5px 5px 0 var(--orange);
