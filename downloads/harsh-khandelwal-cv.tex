@@ -81,9 +81,9 @@ Submitted Nov 2026; \textbf{grade 1.0}.\\
 
 \section{Technical Skills}
 \textbf{Languages:} Python, SQL, Java, JavaScript.\\
-\textbf{ML:} PyTorch, Hugging Face, vision-language models, RAG, LoRA/QLoRA, evaluation.\\
+\textbf{ML:} PyTorch, Hugging Face, VLMs, RAG, LoRA/QLoRA, audio source separation, evaluation.\\
 \textbf{Data and systems:} Snowflake, Snowpark, Streamlit, Copilot Studio, SharePoint, GitLab CI/CD,
-Docker, Slurm/HPC, distributed training.
+Docker, Slurm/HPC, distributed training, ONNX Runtime.
 
 \newpage
 \section{Selected Publications}
@@ -101,6 +101,14 @@ Docker, Slurm/HPC, distributed training.
 \end{itemize}
 
 \section{Selected Research and Engineering Projects}
+\project{Say it Loud: Real-Time Dialogue Enhancement in the Browser}{Own project, Dec 2026 | PyTorch, knowledge distillation, ONNX Runtime Web, Web Audio}
+\begin{itemize}
+  \item Distilled Bandit v2 (37M parameters) into a \textbf{147K-parameter causal separator} for dialogue, music and
+  effects. It runs live in Firefox with a \textbf{44 ms delay}, using about 11\% of one CPU core.
+  \item Evaluated with SI-SDR, ESTOI and Whisper WER on synthetic and real film audio; a dialogue-boost remix lowered
+  English WER from 40.7\% to 38.0\%. Code: \url{https://github.com/Switchharsh/Say_it_Loud}
+\end{itemize}
+
 \project{VLM3D: CT Classification and Report Generation}{FAU Erlangen-N\"urnberg | PyTorch, Slurm, vision-language models}
 \begin{itemize}
   \item Contributed to \textbf{CT classification and CT report generation}. Wider FAU team awards at

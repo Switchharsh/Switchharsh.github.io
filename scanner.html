@@ -103,6 +103,14 @@
 
                 <p class="note">Most of this is collaborative research, and several repositories are private. Links are given where code or models are public.</p>
                 <ol class="findings">
+                    <li class="finding" id="f-say-it-loud">
+                        <div>
+                            <h3><a href="https://github.com/Switchharsh/Say_it_Loud" target="_blank" rel="noopener">Say it Loud</a>: real-time dialogue enhancement in the browser</h3>
+                            <span class="meas">44 ms delay</span><p class="meta">Own project · December 2026 · PyTorch, distillation, ONNX Runtime Web</p>
+                            <p class="project-summary">A Firefox extension that makes dialogue in video easier to hear. I distilled Bandit v2 (37M parameters) into a 147K-parameter causal network that separates dialogue, music and effects live on the CPU, so the listener sets each level. Raising dialogue and lowering the background cuts the English Whisper word error rate from 40.7% to 38.0%.</p>
+                            <details class="project-details"><summary>Model and evaluation</summary><p>One GTCRN-style network per stem, trained on English and German Divide and Remaster v3 clips with combined teacher and ground-truth targets. It processes 16 ms hops in an AudioWorklet and a WebAssembly worker, using about 11% of one CPU core. Dialogue SI-SDR on real films (CineAudioDB, sum of stems): 3.0 dB, against −2.0 dB unprocessed and 6.3 dB for the teacher.</p></details>
+                        </div>
+                    </li>
                     <li class="finding" id="f-vlm3d">
                         <div>
                             <h3>VLM3D: 3D CT and MR classification and report generation</h3>

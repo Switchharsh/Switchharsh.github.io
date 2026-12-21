@@ -36,8 +36,8 @@ class ContentTests(unittest.TestCase):
             self.assertIn("November 2026, graded 1.0", soup.select_one(".lead").get_text())
             self.assertIn("March 2027", soup.select_one(".lead").get_text())
             self.assertNotIn("just handed in", soup.get_text())
-            self.assertEqual(len(soup.select(".project-summary")), 6)
-            self.assertEqual(len(soup.select("details.project-details")), 6)
+            self.assertEqual(len(soup.select(".project-summary")), 7)
+            self.assertEqual(len(soup.select("details.project-details")), 7)
             for details in soup.select("details.project-details"):
                 self.assertEqual(details.find().name, "summary")
                 self.assertFalse(details.has_attr("open"))

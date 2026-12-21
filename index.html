@@ -50,7 +50,7 @@
                     <div><dt>Available</dt><dd>Full-time from April 2027</dd></div>
                     <div><dt>Study</dt><dd>M.Sc. Autonomy Technologies, FAU Erlangen–Nürnberg, expected March 2027</dd></div>
                     <div><dt>Awards</dt><dd>FAU teams: 3× first place and 1× second, VLM3D at MICCAI 2026; my contributions: CT tracks</dd></div>
-                    <div><dt>Areas</dt><dd>Applied AI, retrieval, medical imaging, model evaluation</dd></div>
+                    <div><dt>Areas</dt><dd>Applied AI, retrieval, medical imaging, audio and speech, model evaluation</dd></div>
                 </dl>
             </div>
             <figure class="portrait">
@@ -76,7 +76,7 @@
                     <dl class="facts">
                         <div><dt>Based in</dt><dd>Erlangen, Germany</dd></div>
                         <div><dt>Languages</dt><dd>English C1, German B1</dd></div>
-                        <div><dt>Focus</dt><dd>3D medical imaging, VLMs, retrieval</dd></div>
+                        <div><dt>Focus</dt><dd>3D medical imaging, VLMs, retrieval, speech and audio</dd></div>
                     </dl>
                 </div>
             </div>
@@ -165,6 +165,14 @@
 
             <p class="note">Most of this is collaborative research, and several repositories are private. Links are given where code or models are public.</p>
             <div class="projects">
+                <article class="project" id="p-say-it-loud">
+                    <p class="stat misprint" data-text="44 ms">44 ms</p>
+                    <p class="stat-label">delay, live dialogue separation in Firefox</p>
+                    <h3><a href="https://github.com/Switchharsh/Say_it_Loud" target="_blank" rel="noopener">Say it Loud</a>: real-time dialogue enhancement in the browser</h3>
+                    <p class="project-meta">Own project · December 2026 · PyTorch, knowledge distillation, ONNX Runtime Web, Web Audio</p>
+                    <p class="project-summary">A Firefox extension that makes dialogue in video easier to hear. I distilled Bandit v2 (37M parameters) into a 147K-parameter causal network that separates dialogue, music and effects live on the CPU, so the listener sets each level. Raising dialogue and lowering the background cuts the English Whisper word error rate from 40.7% to 38.0%.</p>
+                    <details class="project-details"><summary>Model and evaluation</summary><p>One GTCRN-style network per stem, trained on English and German Divide and Remaster v3 clips with combined teacher and ground-truth targets. It processes 16 ms hops in an AudioWorklet and a WebAssembly worker, using about 11% of one CPU core. Dialogue SI-SDR on real films (CineAudioDB, sum of stems): 3.0 dB, against −2.0 dB unprocessed and 6.3 dB for the teacher.</p></details>
+                </article>
                 <article class="project" id="p-vlm3d">
                     <p class="stat misprint" data-text="3× 1st">3× 1st</p>
                     <p class="stat-label">FAU team awards, plus a 2nd · VLM3D 2026</p>
