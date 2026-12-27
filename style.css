@@ -292,3 +292,18 @@ mark { background: linear-gradient(transparent 55%, rgba(246,125,25,.7) 55%, rgb
 .nav .nav-scan { padding: .15rem .55rem; background: var(--navy); color: var(--yellow); text-decoration: none; }
 .nav .nav-scan:hover { color: var(--cream); }
 @media (prefers-reduced-motion: reduce) { .portrait-link img, .scan-tag { transition: none; } }
+
+/* Blog */
+.post-list { list-style: none; padding: 0; max-width: 46rem; }
+.post-list li { padding: 1.2rem 0; border-top: 2px solid var(--navy); }
+.post-list time { display: block; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.post-list a { font-size: 1.4rem; font-weight: 800; }
+.post-list p { margin-top: .3rem; }
+.post { max-width: 46rem; }
+.post-date { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.post-title { margin: .5rem 0 1.5rem; font-weight: 900; font-stretch: 85%; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: .95; text-transform: uppercase; letter-spacing: -.02em; }
+.post h2 { margin: 2.2rem 0 .6rem; font-size: 1.4rem; font-weight: 800; }
+.post p + p { margin-top: .9rem; }
+.post-figure { margin: 2rem 0; padding: 10px; background: var(--navy); }
+.post-figure figcaption { margin-top: .5rem; font-size: .85rem; color: var(--cream); }
+.post-back { margin-top: 2.5rem; font-weight: 700; }
