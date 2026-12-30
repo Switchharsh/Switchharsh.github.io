@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Walks · agents</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e6e8ec;--mut:#8f97a8;
+    --haiku:#4fc3f7;--sonnet:#ba68c8;--opus:#ffb74d;--run:#29b6f6;--ok:#66bb6a;--bad:#ef5350;--warn:#ffca28;--queued:#8a8f99;--cancel:#565b66}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+  a{color:var(--run);text-decoration:none;cursor:pointer} a:hover{text-decoration:underline}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px}
+  h1{font-size:17px;margin:0 8px 0 0}
+  h2{font-size:12px;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  #live{display:flex;align-items:center;gap:7px;margin-right:auto;font-size:13px;color:var(--mut)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+  #live.stale{color:var(--bad)} #live.stale .dot{background:var(--bad);animation:none}
+  @keyframes pulse{50%{opacity:.25}}
+  #kpis{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;flex:1;min-width:105px}
+  .kpi b{display:block;font-size:19px;white-space:nowrap} .kpi span{color:var(--mut);font-size:12px}
+  #attention{margin:0 18px 10px}
+  .att{border-left:4px solid var(--warn);background:#262012;border-radius:6px;padding:7px 12px;margin-bottom:5px}
+  nav{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  nav a{color:var(--mut);padding:9px 16px;border-bottom:2px solid transparent}
+  nav a:hover{text-decoration:none;color:var(--text)}
+  nav a.on{color:var(--text);border-color:var(--run)}
+  main{padding:14px 18px}
+  .tab{display:none} .tab.on{display:block}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;min-width:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:1100px){.grid{grid-template-columns:1fr}}
+  .mut{color:var(--mut)} .small{font-size:12px}
+  .badge{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+  .m-haiku{color:var(--haiku);border-color:var(--haiku)} .m-sonnet{color:var(--sonnet);border-color:var(--sonnet)} .m-opus{color:var(--opus);border-color:var(--opus)}
+  .s-running,.s-verifying,.s-merging{color:var(--run)} .s-merged,.s-done,.s-success,.s-PASS,.s-completed{color:var(--ok)}
+  .s-failed,.s-error,.s-killed,.s-lost,.s-FAIL{color:var(--bad)} .s-blocked,.s-waiting_user{color:var(--warn)}
+  .s-queued,.s-verify_pending,.s-merge_pending{color:var(--queued)} .s-cancelled{color:var(--cancel)}
+  #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--run);border-radius:8px;padding:9px 12px;cursor:pointer;min-width:0}
+  .card:hover{border-color:var(--run)}
+  .card .last{margin-top:6px;font:12px ui-monospace,monospace;color:#c9bfe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  svg{display:block;max-width:100%}
+  svg text{fill:var(--mut);font-size:11px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .legend svg{display:inline-block;vertical-align:-1px;margin-right:4px}
+  #gantt{overflow-x:auto}
+  .pulse{animation:pulse 1.6s infinite}
+  #tip{position:fixed;display:none;z-index:30;max-width:380px;background:#0a0c10;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:12px;pointer-events:none;white-space:pre-wrap}
+  /* graph */
+  .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px}
+  button,input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font:inherit;font-size:13px}
+  button{cursor:pointer} button:hover{border-color:var(--run)}
+  #gsvg{display:block;width:100%;height:max(440px,calc(100vh - 320px));background:#0c0e13;border:1px solid var(--line);border-radius:8px;cursor:grab;touch-action:none;user-select:none}
+  #gsvg.drag{cursor:grabbing}
+  #gsvg [data-n]{cursor:pointer}
+  #gsvg .n,#gsvg .e{transition:opacity .15s}
+  #gsvg .dim{opacity:.13}
+  #gsvg .e path{fill:none;stroke-width:1.4}
+  #gsvg .e.hl path{stroke-width:2.6}
+  #gsvg .n.sel .frame{stroke-width:3.5}
+  #gsvg .title{fill:var(--text);font-size:12px;font-weight:600}
+  #gsvg .elabel{font-size:9.5px;paint-order:stroke;stroke:#0c0e13;stroke-width:3px}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:500;cursor:pointer;white-space:nowrap;user-select:none}
+  td.nw{white-space:nowrap}
+  tbody tr{cursor:pointer} tbody tr:hover{background:var(--panel2)}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:2px 11px;font-size:12px;cursor:pointer;margin:0 4px 4px 0;user-select:none}
+  .chip.on{background:#1f3a4a;border-color:var(--run)}
+  .ev{display:grid;grid-template-columns:70px 100px 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .ev span:last-child{overflow-wrap:anywhere}
+  #prayerText{max-width:720px;margin:0 auto;background:linear-gradient(#221d16,#1a1714);border:1px solid #4a3d28;border-radius:14px;padding:24px 36px;color:#f1e2bd;font:15px/1.7 Georgia,serif}
+  #prayerText h3,#prayerText h4,#prayerText h5{color:#ffd58a;font-weight:600;margin:20px 0 6px}
+  #prayerText hr{border:0;border-top:1px solid #4a3d28}
+  /* side panel */
+  #panel{position:fixed;top:0;right:0;width:min(820px,94vw);height:100vh;overflow:auto;background:#12151b;border-left:1px solid var(--line);box-shadow:-10px 0 30px #000a;z-index:20;transform:translateX(105%);visibility:hidden;transition:transform .2s,visibility .2s}
+  #panel.open{transform:none;visibility:visible}
+  #panelBody{padding:16px 20px 40px}
+  #close{position:sticky;top:8px;float:right;margin-right:12px;z-index:2}
+  details{margin:6px 0} summary{cursor:pointer;color:var(--mut)}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;background:#0a0c10;padding:8px 10px;border-radius:6px;max-height:360px;overflow:auto;margin:6px 0}
+  .it{margin:8px 0;padding:8px 12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+  .it details{white-space:normal} .it .full{white-space:pre-wrap;margin-top:4px}
+  .thought{background:#1c1a2a;border-left:3px solid #9575cd;color:#d3cbee;margin-right:40px}
+  .msg{background:#17231b;border-left:3px solid var(--ok);margin-right:40px}
+  .tool{background:#211d14;border-left:3px solid var(--opus);margin-left:40px}
+  .tool.err{border-color:var(--bad)}
+  #world .n.anc .frame{stroke:#ffd54f!important;stroke-width:3!important}
+  #world .n.sel .frame{stroke:#fff!important;stroke-width:3.5!important}
+  #world .e.hl path{stroke-width:3!important;stroke-opacity:1!important}
+  #world .dim{opacity:.12}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚶 Walks · agents</h1>
+  <a href="../../blog/walks-agents-lessons.html" style="font-size:13px">← About this project</a>
+  <div id="live" class="stale"><span class="dot"></span><span id="liveText">waiting for data…</span></div>
+  <div id="kpis"></div>
+</header>
+<div id="attention"></div>
+<nav id="nav">
+  <a href="#overview">Overview</a><a href="#graph">Graph</a><a href="#tasks">Tasks</a><a href="#runs">Runs</a><a href="#events">Events</a><a href="#prayers">Prayers</a>
+</nav>
+<main>
+  <div class="tab" id="tab-overview">
+    <div class="box"><h2>Running now</h2><div id="cards"></div></div>
+    <div class="grid">
+      <div class="box"><h2>Agents running at once</h2><div id="chConc"></div></div>
+      <div class="box"><h2>Credits by model</h2><div id="chCred"></div></div>
+      <div class="box"><h2>Runs by status</h2><div id="chStat"></div></div>
+      <div class="box"><h2>Task progress</h2><div id="chProg"></div></div>
+    </div>
+    <div class="box"><h2>Timeline</h2><div id="gantt"></div></div>
+  </div>
+  <div class="tab" id="tab-graph">
+    <div class="bar">
+      <button id="fit">Fit</button> <span id="gNote" class="mut small"></span> <span id="gPin" class="small"></span>
+      <select id="gScope"><option value="active">Active + last 2 h</option><option value="today">Last 24 h</option><option value="all">Everything (slow)</option></select>
+      <label><input type="checkbox" id="gCity" checked> group cities</label>
+      <label><input type="checkbox" id="gRuns"> show runs</label>
+      <label><input type="checkbox" id="gPray" checked> hide prayers</label>
+      <label><input type="checkbox" id="gCanc" checked> hide cancelled</label>
+      <span class="mut small">Wheel zooms, drag pans. Click a task or run for details.</span>
+    </div>
+    <svg id="gsvg">
+      <defs>
+        <marker id="aDep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#aab3c5"/></marker>
+        <marker id="aMade" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9a15a"/></marker>
+        <marker id="aPar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fd1c4"/></marker>
+      </defs>
+      <g id="world"></g>
+    </svg>
+    <div class="legend" id="glegend" style="margin-top:8px"></div>
+  </div>
+  <div class="tab" id="tab-tasks">
+    <div class="bar"><input type="text" id="taskFilter" placeholder="Filter tasks…" size="30"><div id="taskChips"></div></div>
+    <div class="box"><table><thead id="taskHead"></thead><tbody id="taskRows"></tbody></table></div>
+  </div>
+  <div class="tab" id="tab-runs"><div class="box"><table><thead id="runHead"></thead><tbody id="runRows"></tbody></table></div></div>
+  <div class="tab" id="tab-events"><div id="evChips" style="margin-bottom:8px"></div><div class="box" id="evList"></div></div>
+  <div class="tab" id="tab-prayers"><div id="prayerText"></div></div>
+</main>
+<div id="panel"><button id="close">✕ close (Esc)</button><div id="panelBody"></div></div>
+<div id="tip"></div>
+<script>
+'use strict';
+const TABS=['overview','graph','tasks','runs','events','prayers'];
+const MODELS=['haiku','sonnet','opus'];
+const MC={haiku:'#4fc3f7',sonnet:'#ba68c8',opus:'#ffb74d'};
+const SC={running:'#29b6f6',verifying:'#29b6f6',merging:'#29b6f6',verify_pending:'#5c8fa8',merge_pending:'#5c8fa8',
+  merged:'#66bb6a',done:'#66bb6a',success:'#66bb6a',failed:'#ef5350',error:'#ef5350',killed:'#ef5350',lost:'#ef5350',
+  blocked:'#ffca28',waiting_user:'#ffca28',queued:'#8a8f99',cancelled:'#565b66'};
+const ACTIVE=['running','verifying','merging'];
+
+let D=null, tab='overview', panel=null, hover=null, pinned=null;
+const traces={}, opened=new Set(), htmlCache=new Map(), tabScroll={};
+const view={x:0,y:0,k:1,auto:true,sig:''};
+let graph={edges:[],bounds:{w:1,h:1}};
+const sorts={task:{key:'status',dir:1},run:{key:'start',dir:-1}};
+const statusFilter=new Set(), kindFilter=new Set();
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cut=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
+const badge=m=>`<span class="badge m-${esc(m)}">${esc(m)}</span>`;
+const st=s=>`<span class="s-${esc(s)}">${esc(s)}</span>`;
+const nowS=()=>Date.now()/1000;
+const fmtDur=s=>{s=Math.max(0,Math.round(s));if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'};
+/* Finished runs have a fixed duration; running runs get a span that tick() updates every second. */
+const durHtml=r=>!r.started_ts?'':r.status==='running'?`<span data-since="${+r.started_ts}">${fmtDur(nowS()-r.started_ts)}</span>`:r.ended_ts?fmtDur(r.ended_ts-r.started_ts):'';
+const clock=ts=>new Date(ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const runById=id=>D.runs.find(r=>r.id===id);
+const failed=r=>['error','killed','lost'].includes(r.status)||r.verdict==='FAIL';
+const runTip=r=>`${r.id}\n${r.role} · ${r.model} · ${r.status}${r.verdict?' · '+r.verdict:''}${r.ended_ts?' · '+fmtDur(r.ended_ts-r.started_ts):''} · ${(r.credits||0).toFixed(2)} cr\n${r.reason||''}`;
+
+/* Replace content only when it changed, keeping the scroll position of inner boxes. */
+function setHTML(el,html){
+  if(htmlCache.get(el)===html)return false;
+  const keep=[...el.querySelectorAll('[data-k]')].filter(n=>n.scrollTop||n.scrollLeft).map(n=>[n.dataset.k,n.scrollTop,n.scrollLeft]);
+  const own=[el.scrollLeft,el.scrollTop];
+  el.innerHTML=html; htmlCache.set(el,html);
+  [el.scrollLeft,el.scrollTop]=own;
+  for(const [k,t,l] of keep){const n=el.querySelector(`[data-k="${CSS.escape(k)}"]`);if(n){n.scrollTop=t;n.scrollLeft=l}}
+  return true;
+}
+
+/* ---------- data loading (script tags work over file://) ---------- */
+window.__data=d=>{const first=!D;D=d;render();if(first)loadRunningTraces()};
+window.__trace=t=>{traces[t.id]=t;if(panel&&panel.type==='run'&&panel.id===t.id)renderPanel();if(D&&tab==='overview')renderCards()};
+function load(src){const s=document.createElement('script');s.src=src+'?t='+Date.now();s.onload=s.onerror=()=>s.remove();document.body.appendChild(s)}
+const loadTrace=id=>load('traces/'+encodeURIComponent(id)+'.js');
+function loadRunningTraces(){if(D)D.runs.filter(r=>r.status==='running').forEach(r=>loadTrace(r.id))}
+function poll(){
+  load('data.js');
+  if(D&&panel&&panel.type==='run'){
+    const r=runById(panel.id), t=traces[panel.id];
+    if(r&&(!t||r.status==='running'||(!t.final&&!t.error)))loadTrace(r.id);
+  }
+}
+function tick(){
+  if(!D)return;
+  const age=0, stale=false;
+  $('live').classList.toggle('stale',stale);
+  $('liveText').textContent='snapshot from 30 December 2026 (final state)';
+  document.querySelectorAll('[data-since]').forEach(n=>n.textContent=fmtDur(nowS()-n.dataset.since));
+}
+
+/* ---------- top level ---------- */
+function render(){
+  if(!D)return;
+  renderHeader();
+  ({overview:renderOverview,graph:renderGraph,tasks:renderTasks,runs:renderRuns,events:renderEvents,prayers:renderPrayers})[tab]();
+  if(panel)renderPanel();
+  tick();
+}
+function renderHeader(){
+  const c=D.counters||{}, tasks=Object.values(D.tasks), n=(...s)=>tasks.filter(t=>s.includes(t.status)).length;
+  const push=D.push_pending?'pending':D.last_push?clock(Date.parse(D.last_push)/1000):'none';
+  const bad=n('failed','blocked');
+  const k=[[`${D.running} / ${D.max_agents}`,'running now / max'],[c.finished_runs??0,'runs finished'],[`${n('merged')} / ${tasks.length}`,'tasks merged / total'],
+    [n('queued'),'queued'],[bad,'failed + blocked',bad?'s-failed':''],[(c.credits||0).toFixed(2),'credits used'],[c.cleanups??0,'cleanups'],[push,'last push']];
+  setHTML($('kpis'),k.map(([v,l,cls])=>`<div class="kpi"><b class="${cls||''}">${esc(v)}</b><span>${l}</span></div>`).join(''));
+  const att=D.attention.slice(-3).reverse(), more=D.attention.length-att.length;
+  setHTML($('attention'),D.attention.length?`<h2>Needs attention (${D.attention.length})${more?` · <a href="#events">${more} more in Events</a>`:''}</h2>`+att.map(a=>
+    `<div class="att">${a.task?`<a data-task="${esc(a.task)}"><b>${esc(a.task)}</b></a> `:''}${esc(a.msg.length>220?a.msg.slice(0,220)+'…':a.msg)} <span class="mut small">${esc(a.t)}</span></div>`).join(''):'');
+}
+
+/* ---------- overview ---------- */
+function renderOverview(){renderCards();renderConcurrency();renderCredits();renderStatusDonut();renderProgress();renderGantt()}
+function lastActivity(t){
+  if(!t)return 'loading trace…';
+  for(let i=t.items.length-1;i>=0;i--){
+    const it=t.items[i];
+    if(it.k==='tool')return '🔧 '+(it.title||it.tool)+(it.purpose?' · '+it.purpose:'');
+    const lines=String(it.text||'').trim().split('\n');
+    if(lines[0])return (it.k==='thought'?'💭 ':'💬 ')+lines[lines.length-1];
+  }
+  return 'no activity yet';
+}
+function renderCards(){
+  const run=D.runs.filter(r=>r.status==='running');
+  setHTML($('cards'),run.length?run.map(r=>`<div class="card" data-run="${esc(r.id)}">
+    <div>${badge(r.model)} <b>${esc(r.role)}</b> · ${esc(r.task||'–')}</div>
+    <div class="small mut">${durHtml(r)} elapsed · ${(r.credits||0).toFixed(2)} credits</div>
+    <div class="small clamp">${esc(r.reason)}</div>
+    <div class="last">${esc(cut(lastActivity(traces[r.id]),160))}</div></div>`).join(''):'<span class="mut">No agent is running.</span>');
+}
+const width=el=>Math.max(380,el.clientWidth||600);
+function renderConcurrency(){
+  const rs=D.runs.filter(r=>r.started_ts);
+  if(!rs.length){setHTML($('chConc'),'<span class="mut">no runs yet</span>');return}
+  const now=D.generated_ts, ev=[];
+  rs.forEach(r=>{ev.push([r.started_ts,1]);ev.push([r.ended_ts||(r.status==='running'?now:r.started_ts),-1])});
+  ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  let n=0,peak=0;const pts=ev.map(([t,d])=>{const prev=n;n+=d;peak=Math.max(peak,n);return [t,prev,n]});
+  const W=width($('chConc')),H=170,L=26,B=18,t0=ev[0][0],t1=Math.max(now,ev[ev.length-1][0]),top=Math.max(2,peak);
+  const x=t=>L+(t-t0)/(t1-t0||1)*(W-L-8), y=v=>H-B-v/top*(H-B-10);
+  let d=`M${x(t0)} ${y(0)}`;
+  pts.forEach(([t,a,b])=>d+=`L${x(t)} ${y(a)}L${x(t)} ${y(b)}`);
+  d+=`L${x(t1)} ${y(n)}L${x(t1)} ${y(0)}Z`;
+  let grid='';const step=Math.max(1,Math.ceil(top/4));
+  for(let v=0;v<=top;v+=step)grid+=`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2f3a"/><text x="4" y="${y(v)+4}">${v}</text>`;
+  setHTML($('chConc'),`<svg width="${W}" height="${H}">${grid}<path d="${d}" fill="#29b6f644" stroke="#29b6f6" stroke-width="1.5"/>
+    <text x="${L}" y="${H-3}">${clock(t0)}</text><text x="${W-8}" y="${H-3}" text-anchor="end">${clock(t1)}</text><text x="${W-8}" y="10" text-anchor="end">peak ${peak}</text></svg>`);
+}
+function renderCredits(){
+  const W=width($('chCred')),H=170;
+  const data=MODELS.map(m=>{const rs=D.runs.filter(r=>r.model===m);return [m,rs.reduce((a,r)=>a+(r.credits||0),0),rs.length]});
+  const max=Math.max(0.001,...data.map(d=>d[1])), slot=W/3, bw=Math.min(90,slot*.6);
+  setHTML($('chCred'),`<svg width="${W}" height="${H}">`+data.map(([m,v,n],i)=>{const h=v/max*(H-62),x=i*slot+(slot-bw)/2;
+    return `<rect x="${x}" y="${H-32-h}" width="${bw}" height="${Math.max(1,h)}" rx="3" fill="${MC[m]}"/>
+    <text x="${x+bw/2}" y="${H-38-h}" text-anchor="middle" style="fill:#e6e8ec;font-size:12px">${v.toFixed(2)}</text>
+    <text x="${x+bw/2}" y="${H-18}" text-anchor="middle" style="fill:${MC[m]};font-size:12px">${m}</text>
+    <text x="${x+bw/2}" y="${H-4}" text-anchor="middle">${n} run${n===1?'':'s'}</text>`}).join('')+'</svg>');
+}
+function renderStatusDonut(){
+  const count={};D.runs.forEach(r=>count[r.status]=(count[r.status]||0)+1);
+  const total=D.runs.length||1,C=2*Math.PI*52;let off=0,arcs='',leg='';
+  for(const [s,n] of Object.entries(count)){
+    const len=n/total*C;
+    arcs+=`<circle cx="70" cy="70" r="52" fill="none" stroke="${SC[s]||'#888'}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+    off+=len;leg+=`<div><i style="background:${SC[s]||'#888'}"></i>${esc(s)}: ${n}</div>`;
+  }
+  setHTML($('chStat'),`<div style="display:flex;gap:28px;align-items:center"><svg width="140" height="140">${arcs}<text x="70" y="70" text-anchor="middle" style="fill:#e6e8ec;font-size:22px">${D.runs.length}</text><text x="70" y="86" text-anchor="middle">runs</text></svg><div class="legend" style="flex-direction:column">${leg}</div></div>`);
+}
+function renderProgress(){
+  const tasks=Object.values(D.tasks), count={};
+  Object.keys(SC).forEach(s=>{const n=tasks.filter(t=>t.status===s).length;if(n)count[s]=n});
+  const done=tasks.filter(t=>t.status==='merged'||t.status==='done').length;
+  setHTML($('chProg'),`<div style="font-size:26px">${done} <span class="mut" style="font-size:14px">of ${tasks.length} tasks merged or done</span></div>
+    <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin:14px 0;background:#2a2f3a">${Object.entries(count).map(([s,n])=>
+      `<div style="flex:${n};background:${SC[s]}" data-tip="${esc(s)}: ${n}"></div>`).join('')}</div>
+    <div class="legend">${Object.entries(count).map(([s,n])=>`<span><i style="background:${SC[s]}"></i>${esc(s)} ${n}</span>`).join('')}</div>`);
+}
+function renderGantt(){
+  const rs=D.runs.filter(r=>r.started_ts).sort((a,b)=>a.started_ts-b.started_ts);
+  if(!rs.length){setHTML($('gantt'),'<span class="mut">no runs yet</span>');return}
+  const now=D.generated_ts, end=r=>r.ended_ts||(r.status==='running'?now:r.started_ts);
+  const t0=rs[0].started_ts, t1=Math.max(now,...rs.map(end));
+  const W=Math.max(900,$('gantt').clientWidth),H=18,GAP=5,lanes=[];
+  const x=t=>4+(t-t0)/(t1-t0||1)*(W-8);
+  let bars='';
+  for(const r of rs){
+    let i=lanes.findIndex(e=>e<=r.started_ts);if(i<0)i=lanes.length;
+    lanes[i]=end(r);
+    const a=x(r.started_ts),w=Math.max(4,x(end(r))-a),y=i*(H+GAP)+1,chars=Math.floor((w-8)/6.5);
+    bars+=`<g style="cursor:pointer" data-run="${esc(r.id)}" data-tip="${esc(runTip(r))}"><rect class="${r.status==='running'?'pulse':''}" x="${a}" y="${y}" width="${w}" height="${H}" rx="3" fill="${MC[r.model]||'#888'}" fill-opacity=".8" stroke="${failed(r)?'#ef5350':'none'}" stroke-width="2.5"/>${
+      chars>4?`<text x="${a+4}" y="${y+13}" style="fill:#0b0d11">${esc(cut(r.role+' '+(r.task||''),chars))}</text>`:''}</g>`;
+  }
+  const h=lanes.length*(H+GAP);let axis='';
+  for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5,px=x(t);
+    axis+=`<line x1="${px}" x2="${px}" y1="0" y2="${h}" stroke="#232833"/><text x="${px}" y="${h+14}" text-anchor="${i===0?'start':i===5?'end':'middle'}">${clock(t)}</text>`}
+  setHTML($('gantt'),`<svg width="${W}" height="${h+18}" style="max-width:none">${axis}${bars}</svg>`);
+}
+
+/* ---------- graph ---------- */
+const BW=232, BH=50, PER_ROW=4, RUN_DX=BW/PER_ROW, RUN_DY=50, COL_GAP=110, ROW_GAP=26;
+/* Build nodes (tasks, outside sources, runs) and typed edges from the data. */
+/* City tasks c-<slug>-data/-narrate/-audio collapse into one node per city. */
+const CITY_STEPS=['data','narrate','audio'];
+function cityOf(id){const m=/^c-(.+)-(data|narrate|audio)$/.exec(id);return m?[m[1],m[2]]:null}
+function groupCities(tasks){
+  const out=[], cities=new Map();
+  for(const t of tasks){
+    const c=cityOf(t.id);
+    if(!c){out.push(t);continue}
+    if(!cities.has(c[0]))cities.set(c[0],{});
+    cities.get(c[0])[c[1]]=t;
+  }
+  for(const [slug,steps] of cities){
+    const order=CITY_STEPS.filter(k=>steps[k]);
+    const cur=order.find(k=>steps[k].status!=='merged')||order[order.length-1];
+    const t=steps[cur], done=order.filter(k=>steps[k].status==='merged').length;
+    const members=order.map(k=>steps[k].id);
+    const deps=[...new Set(order.flatMap(k=>steps[k].depends_on||[]).filter(d=>!members.includes(d))
+      .map(d=>{const c=cityOf(d);return c?'city:'+c[0]:d}))];
+    out.push({...t,id:'city:'+slug,title:`${slug}: ${done}/3 steps (${cur} ${t.status})`,
+      status:done===3?'merged':t.status,depends_on:deps,created_by:steps[order[0]].created_by||'',runs:order.flatMap(k=>steps[k].runs||[]),
+      _city:slug,_members:order.map(k=>steps[k].id)});
+  }
+  return out;
+}
+function inScope(t){
+  const scope=$('gScope').value;
+  if(scope==='all')return true;
+  if(!['merged','done','cancelled'].includes(t.status))return true;
+  const end=Date.parse(t.ended||t.created||0)/1000;
+  return nowS()-end<(scope==='today'?86400:7200);
+}
+let graphSig='';
+function graphModel(){
+  const showRuns=$('gRuns').checked, hidePray=$('gPray').checked, hideCanc=$('gCanc').checked;
+  let tasks=Object.values(D.tasks).filter(t=>!(hidePray&&t.kind==='prayer')&&!(hideCanc&&t.status==='cancelled')&&inScope(t));
+  if($('gCity').checked)tasks=groupCities(tasks);
+  if(tasks.length>400){tasks=tasks.slice(-400);$('gNote').textContent='showing the latest 400 nodes';}else $('gNote').textContent=tasks.length+' nodes';
+  const blocks=new Map(tasks.map(t=>['t:'+t.id,{id:'t:'+t.id,task:t,runs:[]}]));
+  const member=new Map();tasks.forEach(t=>(t._members||[]).forEach(m=>member.set(m,'t:'+t.id)));
+  const runs=new Map(D.runs.map(r=>[r.id,r])), runBlock=new Map(), edges=[], rank=[];
+  for(const r of D.runs){const b=blocks.get(member.get(r.task)||'t:'+r.task);if(b){b.runs.push(r);runBlock.set(r.id,b.id)}}
+  const node=id=>showRuns?'r:'+id:runBlock.get(id);
+  const source=label=>{const id='s:'+label;if(!blocks.has(id))blocks.set(id,{id,label,runs:[]});return id};
+  for(const b of [...blocks.values()]){
+    const t=b.task;if(!t)continue;
+    for(const d of t.depends_on||[])if(blocks.has('t:'+d)){edges.push({type:'dep',a:'t:'+d,b:b.id});rank.push(['t:'+d,b.id])}
+    if(runs.has(t.created_by)){
+      const from=runBlock.get(t.created_by);
+      if(from&&from!==b.id){edges.push({type:'made',a:node(t.created_by),b:b.id});rank.push([from,b.id])}
+    }else if(t.created_by){const s=source(t.created_by);edges.push({type:'made',a:s,b:b.id});rank.push([s,b.id])}
+  }
+  for(const [rid,bid] of runBlock){
+    const r=runs.get(rid), from=runBlock.get(r.parent);
+    if(showRuns)edges.push({type:'work',a:'r:'+rid,b:bid});
+    if(!from)continue;
+    if(from!==bid)rank.push([from,bid]);
+    if(showRuns)edges.push({type:'par',a:'r:'+r.parent,b:'r:'+rid,label:r.role});
+    else if(from!==bid&&!edges.some(e=>e.type==='par'&&e.a===from&&e.b===bid))edges.push({type:'par',a:from,b:bid,label:r.role});
+  }
+  return {blocks,edges,rank,showRuns};
+}
+/* Longest-path layering, then barycentre sweeps to reduce edge crossings. */
+function layout({blocks,rank,showRuns}){
+  const preds=new Map(), succs=new Map(), layer=new Map();
+  blocks.forEach((_,id)=>{preds.set(id,[]);succs.set(id,[])});
+  rank.forEach(([a,b])=>{preds.get(b).push(a);succs.get(a).push(b)});
+  const depth=(id,seen)=>{
+    if(layer.has(id))return layer.get(id);
+    seen.add(id);
+    let d=0;for(const p of preds.get(id))if(!seen.has(p))d=Math.max(d,depth(p,seen)+1);
+    seen.delete(id);layer.set(id,d);return d;
+  };
+  const layers=[];
+  blocks.forEach((b,id)=>{const d=depth(id,new Set());(layers[d]=layers[d]||[]).push(b)});
+  const cols=layers.filter(Boolean), pos=new Map();
+  const index=()=>cols.forEach(c=>c.forEach((b,i)=>pos.set(b.id,(i+.5)/c.length)));
+  const sweep=(col,links)=>{
+    const bary=b=>{const n=links.get(b.id);return n.length?n.reduce((a,i)=>a+pos.get(i),0)/n.length:pos.get(b.id)};
+    const key=new Map(col.map(b=>[b.id,bary(b)]));
+    col.sort((a,b)=>key.get(a.id)-key.get(b.id));index();
+  };
+  index();
+  for(let s=0;s<3;s++){
+    for(let i=1;i<cols.length;i++)sweep(cols[i],preds);
+    for(let i=cols.length-2;i>=0;i--)sweep(cols[i],succs);
+  }
+  const height=b=>b.task?BH+(showRuns&&b.runs.length?Math.ceil(b.runs.length/PER_ROW)*RUN_DY:0):36;
+  /* Wrap very tall layers into several columns so the graph stays readable. */
+  const MAXR=12, wrapped=[];
+  cols.forEach(c=>{for(let i=0;i<c.length;i+=MAXR)wrapped.push(c.slice(i,i+MAXR))});
+  cols.length=0;cols.push(...wrapped);
+  const colH=cols.map(c=>c.reduce((a,b)=>a+height(b)+ROW_GAP,-ROW_GAP)), H=Math.max(1,...colH), at=new Map();
+  cols.forEach((c,i)=>{
+    let y=(H-colH[i])/2;const x=i*(BW+COL_GAP);
+    for(const b of c){
+      const h=b.task?BH:36;
+      at.set(b.id,{x,y,w:BW,h,b});
+      if(showRuns&&b.task)b.runs.forEach((r,j)=>at.set('r:'+r.id,{cx:x+RUN_DX*(j%PER_ROW+.5),cy:y+BH+28+Math.floor(j/PER_ROW)*RUN_DY,r}));
+      y+=height(b)+ROW_GAP;
+    }
+  });
+  return {at,bounds:{w:cols.length*(BW+COL_GAP)-COL_GAP,h:H}};
+}
+function edgeSvg(e,at){
+  const A=at.get(e.a), B=at.get(e.b);if(!A||!B)return '';
+  let d,lx,ly,style;
+  const rightOf=n=>n.r?[n.cx+10,n.cy]:[n.x+n.w,n.y+n.h/2], leftOf=n=>n.r?[n.cx-10,n.cy]:[n.x,n.y+n.h/2];
+  if(e.type==='work'){d=`M${A.cx} ${A.cy-10}L${A.cx} ${B.y+B.h}`;style='stroke="#59627a"'}
+  else{
+    const sameBlock=A.r&&B.r&&A.r.task===B.r.task;
+    if(sameBlock){
+      /* arc under the run circles of one task */
+      const low=Math.max(A.cy,B.cy)+22;
+      d=`M${A.cx} ${A.cy+10}C${A.cx} ${low} ${B.cx} ${low} ${B.cx} ${B.cy+10}`;
+      lx=(A.cx+B.cx)/2;ly=low+2;
+    }else{
+      const [x1,y1]=rightOf(A),[x2,y2]=leftOf(B),dx=Math.max(50,Math.abs(x2-x1)/2);
+      d=`M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`;
+      lx=(x1+x2)/2;ly=(y1+y2)/2-3;
+    }
+    style=e.type==='dep'?'stroke="#aab3c5" marker-end="url(#aDep)"':e.type==='made'?'stroke="#d9a15a" stroke-dasharray="7 4" stroke-opacity=".75" marker-end="url(#aMade)"':'stroke="#7fd1c4" stroke-dasharray="2 3" marker-end="url(#aPar)"';
+  }
+  return `<g class="e" data-a="${esc(e.a)}" data-b="${esc(e.b)}"><path d="${d}" ${style}/>${e.label?`<text class="elabel" x="${lx}" y="${ly}" text-anchor="middle" style="fill:#7fd1c4">${esc(e.label)}</text>`:''}</g>`;
+}
+function nodeSvg(id,n){
+  if(n.r){
+    const r=n.r, ring=failed(r)?'#ef5350':SC[r.status]||'#888';
+    return `<g class="n" data-n="${esc(id)}" data-tip="${esc(runTip(r))}"><circle class="frame ${r.status==='running'?'pulse':''}" cx="${n.cx}" cy="${n.cy}" r="9" fill="${MC[r.model]||'#888'}" stroke="${ring}" stroke-width="2.5"/>
+      <text x="${n.cx+12}" y="${n.cy+4}" style="font-size:9.5px;fill:${ring}">${esc(r.verdict||'')}</text></g>`;
+  }
+  const t=n.b.task;
+  if(!t)return `<g class="n" data-n="${esc(id)}" data-tip="${esc(n.b.label)}"><rect class="frame" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="18" fill="#141821" stroke="#d9a15a" stroke-dasharray="5 4"/>
+    <text class="title" x="${n.x+n.w/2}" y="${n.y+22}" text-anchor="middle">${esc(cut(n.b.label,34))}</text></g>`;
+  const color=SC[t.status]||'#888', model=MC[t.current_model||t.model]||'#888', active=ACTIVE.includes(t.status);
+  return `<g class="n" data-n="${esc(id)}" data-tip="${esc(t.id+' · '+t.status+'\n'+t.title)}" opacity="${t.status==='cancelled'?.55:1}">
+    <rect class="frame ${active?'pulse':''}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7" fill="#1a1e27" stroke="${model}" stroke-width="1.8"/>
+    <rect class="${active?'pulse':''}" x="${n.x+5}" y="${n.y+6}" width="6" height="${n.h-12}" rx="3" fill="${color}"/>
+    <text class="title" x="${n.x+19}" y="${n.y+21}">${esc(cut(t.id,29))}</text>
+    <text x="${n.x+19}" y="${n.y+39}"><tspan style="fill:${color}">${esc(t.status)}</tspan> · ${esc(cut(t.title,29-t.status.length))}</text></g>`;
+}
+function renderGraph(force){
+  /* Only rebuild the SVG when what it shows has changed (the data refreshes every 3 s). */
+  const sig=[$('gScope').value,$('gCity').checked,$('gRuns').checked,$('gPray').checked,$('gCanc').checked,
+    Object.values(D.tasks).map(t=>t.id+t.status).join(),D.runs.filter(r=>r.status==='running').map(r=>r.id).join()].join('|');
+  if(!force&&sig===graphSig){highlight();return}
+  graphSig=sig;
+  const model=graphModel(), {at,bounds}=layout(model);
+  graph={edges:model.edges,bounds};
+  const nodes=[...at].map(([id,n])=>nodeSvg(id,n)).join('');
+  setHTML($('world'),model.edges.map(e=>edgeSvg(e,at)).join('')+nodes);
+  const nsig=[...at.keys()].sort().join();
+  if(view.auto&&nsig!==view.sig)fit(); else applyView();
+  view.sig=nsig;
+  highlight();
+  const line=(c,d)=>`<svg width="30" height="8"><path d="M0 4H30" stroke="${c}" stroke-width="2" stroke-dasharray="${d}"/></svg>`;
+  setHTML($('glegend'),[['running / verifying','running'],['merged / done','done'],['failed / error','failed'],['blocked / waiting','blocked'],['queued','queued'],['cancelled','cancelled']]
+    .map(([l,s])=>`<span><i style="background:${SC[s]}"></i>${l}</span>`).join('')
+    +MODELS.map(m=>`<span><i style="border:2px solid ${MC[m]}"></i>${m} (border / run dot)</span>`).join('')
+    +`<span>${line('#aab3c5','')}depends on</span><span>${line('#d9a15a','7 4')}created by</span><span>${line('#59627a','')}run worked on task</span><span>${line('#7fd1c4','2 3')}parent run → child (labelled with role)</span>`);
+}
+function applyView(){$('world').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`)}
+function fit(){
+  const {clientWidth:W,clientHeight:H}=$('gsvg'),{w,h}=graph.bounds;
+  if(!W||!H)return;
+  view.k=Math.min((W-40)/w,(H-40)/h,1.4);view.x=(W-w*view.k)/2;view.y=(H-h*view.k)/2;view.auto=true;applyView();
+}
+/* Highlight a node, its direct connections, and its whole spawn chain upwards (who created or
+   started it, and who created those) plus what it spawned downwards. A clicked node stays pinned
+   until it is clicked again, the background is clicked, or Esc is pressed. */
+function chain(id){
+  const up=new Set([id]), down=new Set([id]), edges=new Set();
+  const walk=(set,dirUp)=>{let grew=true;while(grew){grew=false;
+    for(const e of graph.edges){const from=dirUp?e.b:e.a,to=dirUp?e.a:e.b;
+      if(set.has(from)&&!set.has(to)&&(dirUp?true:e.type!=='dep')){set.add(to);edges.add(e);grew=true}
+      else if(set.has(from)&&set.has(to))edges.add(e)}}};
+  walk(up,true);walk(down,false);
+  for(const e of graph.edges)if(e.a===id||e.b===id)edges.add(e);
+  const nodes=new Set([...up,...down]);for(const e of edges){nodes.add(e.a);nodes.add(e.b)}
+  return {nodes,edges,up};
+}
+function highlight(){
+  const sel=panel?(panel.type==='task'?'t:':'r:')+panel.id:null, focus=pinned||hover;
+  const c=focus?chain(focus):null;
+  $('world').querySelectorAll('.n').forEach(n=>{const id=n.dataset.n;
+    n.classList.toggle('dim',!!c&&!c.nodes.has(id));
+    n.classList.toggle('sel',id===sel||id===pinned);
+    n.classList.toggle('anc',!!c&&c.up.has(id)&&id!==focus)});
+  $('world').querySelectorAll('.e').forEach(el=>{
+    const on=!!c&&[...c.edges].some(e=>e.a===el.dataset.a&&e.b===el.dataset.b);
+    el.classList.toggle('dim',!!c&&!on);el.classList.toggle('hl',on)});
+  const note=$('gPin');
+  if(note)note.innerHTML=pinned?`Pinned: <b>${esc(pinned.replace(/^[tr]:(city:)?/,''))}</b> · ${c.up.size-1} ancestor(s) highlighted · <a href="#" id="gUnpin">clear</a>`:'Click a node to pin its spawn chain.';
+  const u=$('gUnpin');if(u)u.onclick=ev=>{ev.preventDefault();pinned=null;highlight()};
+}
+function initGraph(){
+  const g=$('gsvg');let drag=null;
+  g.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const box=g.getBoundingClientRect(),px=e.clientX-box.left,py=e.clientY-box.top;
+    const delta=e.deltaMode===1?e.deltaY*30:e.deltaY;
+    const k=Math.min(4,Math.max(.15,view.k*Math.exp(-delta*.0015)));
+    view.x=px-(px-view.x)*k/view.k;view.y=py-(py-view.y)*k/view.k;view.k=k;view.auto=false;applyView();
+  },{passive:false});
+  g.addEventListener('pointerdown',e=>{
+    if(e.button)return;
+    const n=e.target.closest('[data-n]');
+    drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,node:n&&n.dataset.n,moved:false};
+    g.setPointerCapture(e.pointerId);
+  });
+  g.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+    drag.moved=true;g.classList.add('drag');view.x=drag.vx+dx;view.y=drag.vy+dy;view.auto=false;applyView();
+  });
+  const up=e=>{
+    if(!drag)return;
+    const {node,moved}=drag;drag=null;g.classList.remove('drag');
+    if(moved||e.type==='pointercancel')return;
+    if(!node){pinned=null;highlight();return}
+    pinned=pinned===node?null:node;highlight();
+    if(!pinned)return;
+    if(node.startsWith('t:city:')){const slug=node.slice(7),ids=CITY_STEPS.map(k=>`c-${slug}-${k}`).filter(x=>D.tasks[x]);
+      openPanel('task',ids.find(x=>D.tasks[x].status!=='merged')||ids[ids.length-1]);}
+    else if(node.startsWith('t:'))openPanel('task',node.slice(2));
+    else if(node.startsWith('r:'))openPanel('run',node.slice(2));
+  };
+  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  g.addEventListener('mouseover',e=>{const n=e.target.closest('[data-n]');hover=n?n.dataset.n:null;highlight()});
+  g.addEventListener('mouseleave',()=>{hover=null;highlight()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pinned){pinned=null;highlight()}});
+  $('fit').onclick=fit;
+  ['gRuns','gPray','gCanc','gCity','gScope'].forEach(id=>$(id).onchange=()=>{view.auto=true;renderGraph(true)});
+}
+
+/* ---------- tables ---------- */
+const STATUS_ORDER=['running','verifying','merging','verify_pending','merge_pending','waiting_user','blocked','failed','queued','merged','done','cancelled'];
+const TASK_COLS=[['id',t=>t.id],['status',t=>STATUS_ORDER.indexOf(t.status)],['model',t=>t.current_model||t.model],['title',t=>t.title],
+  ['depends on',t=>t.depends_on.join(', ')],['attempts',t=>t.attempts||0],['runs',t=>t.runs.length],['reason',t=>t.reason||'']];
+const RUN_COLS=[['role',r=>r.role],['task',r=>r.task||''],['model',r=>r.model],['status',r=>r.status],['verdict',r=>r.verdict||''],
+  ['start',r=>r.started_ts||0],['duration',r=>r.started_ts?(r.ended_ts||D.generated_ts)-r.started_ts:0],['credits',r=>r.credits||0]];
+function sorted(rows,cols,s){
+  const get=cols.find(c=>c[0]===s.key)[1];
+  return rows.sort((a,b)=>{const x=get(a),y=get(b);return s.dir*(typeof x==='number'?x-y:String(x).localeCompare(String(y)))});
+}
+const headRow=(table,cols)=>'<tr>'+cols.map(([k])=>`<th data-sort="${table}:${k}">${k}${sorts[table].key===k?(sorts[table].dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+const chips=(attr,values,set)=>values.map(v=>`<span class="chip ${set.has(v)?'on':''}" data-${attr}="${esc(v)}">${esc(v)}</span>`).join('');
+function renderTasks(){
+  const all=Object.values(D.tasks), q=$('taskFilter').value.trim().toLowerCase();
+  setHTML($('taskChips'),chips('status',STATUS_ORDER.filter(s=>statusFilter.has(s)||all.some(t=>t.status===s)),statusFilter));
+  setHTML($('taskHead'),headRow('task',TASK_COLS));
+  const rows=sorted(all.filter(t=>(!statusFilter.size||statusFilter.has(t.status))
+    &&(!q||[t.id,t.title,t.status,t.current_model,t.reason,t.kind,...t.depends_on].join(' ').toLowerCase().includes(q))),TASK_COLS,sorts.task);
+  setHTML($('taskRows'),rows.map(t=>`<tr data-task="${esc(t.id)}"><td class="nw">${esc(t.id)}</td><td class="nw">${st(t.status)}</td><td>${badge(t.current_model||t.model)}</td><td>${esc(t.title)}</td>
+    <td class="mut small">${esc(t.depends_on.join(', '))}</td><td>${t.attempts||0}</td><td>${t.runs.length}</td><td class="mut small"><div class="clamp">${esc(t.reason)}</div></td></tr>`).join('')
+    ||'<tr><td colspan="8" class="mut">No matching tasks.</td></tr>');
+}
+function renderRuns(){
+  setHTML($('runHead'),headRow('run',RUN_COLS));
+  setHTML($('runRows'),sorted(D.runs.slice(),RUN_COLS,sorts.run).map(r=>`<tr data-run="${esc(r.id)}" data-tip="${esc(r.id+'\n'+r.reason)}"><td>${esc(r.role)}</td><td>${esc(r.task||'–')}</td><td>${badge(r.model)}</td><td>${st(r.status)}</td>
+    <td>${r.verdict?st(r.verdict):''}</td><td>${r.started_ts?clock(r.started_ts):''}</td><td>${durHtml(r)}</td><td>${(r.credits||0).toFixed(2)}</td></tr>`).join(''));
+}
+function renderEvents(){
+  const kinds=[...new Set(D.events.map(e=>e.kind))].sort();
+  setHTML($('evChips'),chips('kind',kinds,kindFilter));
+  setHTML($('evList'),D.events.filter(e=>!kindFilter.size||kindFilter.has(e.kind)).reverse().map(e=>
+    `<div class="ev"><span class="mut">${esc(String(e.t).slice(11,19))}</span><b>${esc(e.kind)}</b><span>${esc(e.msg)}${e.run?` <a data-run="${esc(e.run)}">trace</a>`:''}</span></div>`).join('')
+    ||'<span class="mut">No events.</span>');
+}
+function markdown(src){
+  return esc(src).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>{
+    const h=l.match(/^(#{1,3})\s+(.*)/);
+    if(h)return `<h${h[1].length+2}>${h[2]}</h${h[1].length+2}>`;
+    if(/^\s*(---|\*\*\*)\s*$/.test(l))return '<hr>';
+    return l.trim()?l+'<br>':'<div style="height:8px"></div>';
+  }).join('');
+}
+function renderPrayers(){setHTML($('prayerText'),D.prayers?markdown(D.prayers):'No prayers yet.')}
+
+/* ---------- side panel ---------- */
+function openPanel(type,id){
+  panel={type,id};
+  $('panel').classList.add('open');
+  htmlCache.delete($('panelBody'));$('panelBody').innerHTML='';$('panel').scrollTop=0;
+  renderPanel();
+  if(type==='run')loadTrace(id);
+  if(tab==='graph')highlight();
+}
+function closePanel(){panel=null;$('panel').classList.remove('open');if(tab==='graph')highlight()}
+const fold=(key,summary,body)=>{const k=panel.id+':'+key;return `<details data-d="${esc(k)}" ${opened.has(k)?'open':''}><summary>${summary}</summary>${body}</details>`};
+const pre=(key,text)=>`<pre data-k="${esc(panel.id+':'+key)}">${esc(text)}</pre>`;
+const runLink=r=>`<a data-run="${esc(r.id)}">${esc(r.role)} ${esc(r.id)}</a>`;
+function specText(t){
+  return t.title+'\n\n'+(t.spec||'')+(t.acceptance&&t.acceptance.length?'\n\nAcceptance:\n- '+t.acceptance.join('\n- '):'')+(t.notes?'\n\nNotes from last failure:\n'+t.notes:'');
+}
+function taskPanel(t){
+  const runs=D.runs.filter(r=>r.task===t.id), link=id=>`<a data-task="${esc(id)}">${esc(id)}</a>`;
+  return `<h2>Task · ${esc(t.kind)}</h2><h3 style="margin:0 0 8px">${esc(t.id)}</h3><p>${esc(t.title)}</p>
+    <p>${st(t.status)} · ${badge(t.current_model||t.model)} · ${t.attempts||0} failed attempt(s)</p>
+    <p><b>Reason</b><br>${esc(t.reason||'–')}</p>
+    <p class="mut small">Depends on: ${t.depends_on.map(link).join(', ')||'nothing'}<br>Created by: ${runById(t.created_by)?runLink(runById(t.created_by)):esc(t.created_by||'–')}<br>Files: ${esc((t.files||[]).join(', ')||'–')}</p>
+    <h2>Spec</h2>${pre('spec',t.spec||'–')}
+    <h2>Acceptance criteria</h2><ul>${(t.acceptance||[]).map(a=>`<li>${esc(a)}</li>`).join('')||'<li class="mut">none listed</li>'}</ul>
+    ${t.notes?'<h2>Notes</h2>'+pre('notes',t.notes):''}
+    <h2>Runs</h2>${runs.map(r=>`<div>${badge(r.model)} ${runLink(r)} · ${st(r.status)}${r.verdict?' · '+st(r.verdict):''} · ${durHtml(r)}</div>`).join('')||'<span class="mut">not started</span>'}`;
+}
+function traceItem(it,i){
+  if(it.k==='thought'||it.k==='msg'){
+    const text=String(it.text||'').trim(), icon=it.k==='thought'?'💭 ':'';
+    const body=it.k==='thought'&&text.length>420?fold('i'+i,icon+esc(cut(text,240)),`<div class="full">${esc(text)}</div>`):icon+esc(text);
+    return `<div class="it ${it.k}">${body}</div>`;
+  }
+  return `<div class="it tool ${it.status==='failed'?'err':''}">🔧 <b>${esc(it.title||it.tool)}</b> <span class="s-${it.status==='failed'?'error':it.status==='completed'?'completed':'running'} small">${esc(it.status)}</span>${it.purpose?`<div class="mut small">${esc(it.purpose)}</div>`:''}${
+    fold('i'+i,'input / output',`<div class="mut small">input</div>${pre('in'+i,it.input)}<div class="mut small">output</div>${pre('out'+i,it.output)}`)}</div>`;
+}
+function runPanel(r){
+  const parent=runById(r.parent), kids=D.runs.filter(x=>x.parent===r.id), task=D.tasks[r.task], t=traces[r.id];
+  let h=`<h2>Run</h2><h3 style="margin:0 0 8px">${esc(r.id)}</h3>
+    <p>${badge(r.model)} <b>${esc(r.role)}</b> · task ${task?`<a data-task="${esc(r.task)}">${esc(r.task)}</a>`:esc(r.task||'–')} · ${st(r.status)}${r.verdict?' · verdict '+st(r.verdict):''} · ${durHtml(r)} · ${(r.credits||0).toFixed(3)} credits</p>
+    <p><b>Why this agent was started</b><br>${esc(r.reason||'–')}</p>
+    <p class="small">Parent: ${parent?runLink(parent):esc(r.parent||'orchestrator')}<br>Children: ${kids.map(runLink).join(', ')||'none'}</p>`;
+  if(task)h+=fold('spec','Task spec',pre('spec',specText(task)));
+  if(!t)return h+'<p class="mut">loading trace…</p>';
+  h+=fold('prompt','Full prompt',pre('prompt',t.prompt||'–'));
+  if(t.checks)h+=fold('checks','Automatic checks',pre('checks',typeof t.checks==='string'?t.checks:JSON.stringify(t.checks,null,2)));
+  h+='<h2 style="margin-top:16px">Trace</h2>'+(t.items.map(traceItem).join('')||'<p class="mut">no activity yet</p>');
+  if(t.error)h+=`<div class="it tool err">Error: ${esc(t.error)}</div>`;
+  const final=t.final||r.final;
+  if(final)h+='<h2 style="margin-top:16px">Final message</h2>'+pre('final',final);
+  return h;
+}
+function renderPanel(){
+  const item=panel.type==='run'?runById(panel.id):D.tasks[panel.id];
+  if(!item)return;
+  const box=$('panel'), atBottom=box.scrollTop+box.clientHeight>=box.scrollHeight-40, keep=box.scrollTop;
+  if(setHTML($('panelBody'),panel.type==='run'?runPanel(item):taskPanel(item)))
+    box.scrollTop=panel.type==='run'&&item.status==='running'&&atBottom?box.scrollHeight:keep;
+}
+
+/* ---------- events and start-up ---------- */
+function showTab(){
+  const next=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+  tabScroll[tab]=window.scrollY;tab=next;hover=null;
+  TABS.forEach(t=>$('tab-'+t).classList.toggle('on',t===tab));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+tab));
+  render();window.scrollTo(0,tabScroll[tab]||0);
+}
+const toggle=(set,v)=>set.has(v)?set.delete(v):set.add(v);
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-run],[data-task],[data-sort],[data-status],[data-kind],#close');
+  if(!el)return;
+  const d=el.dataset;
+  if(el.id==='close')closePanel();
+  else if(d.run)openPanel('run',d.run);
+  else if(d.task)openPanel('task',d.task);
+  else if(d.sort){const [table,key]=d.sort.split(':'),s=sorts[table];s.dir=s.key===key?-s.dir:1;s.key=key;render()}
+  else if(d.status){toggle(statusFilter,d.status);renderTasks()}
+  else if(d.kind){toggle(kindFilter,d.kind);renderEvents()}
+});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)e.target.open?opened.add(k):opened.delete(k)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+document.addEventListener('mousemove',e=>{
+  const el=e.target.closest&&e.target.closest('[data-tip]'), tip=$('tip');
+  if(!el){tip.style.display='none';return}
+  tip.textContent=el.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=(e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px';
+});
+$('taskFilter').addEventListener('input',()=>D&&renderTasks());
+window.addEventListener('hashchange',showTab);
+window.addEventListener('resize',()=>{if(!D)return;render();if(tab==='graph'&&view.auto)fit()});
+initGraph();
+showTab();
+poll();
+setInterval(tick,1000);
+</script>
+</body>
+</html>

@@ -53,6 +53,8 @@
             <figcaption>A section of the task graph (303 tasks in the full view). Border colour shows the model: blue Haiku, purple Sonnet. Solid lines are dependencies, dashed lines show which planning run created a task.</figcaption>
         </figure>
 
+        <p><strong><a href="../projects/walks-agents/index.html">Open the full dashboard</a></strong>: an interactive snapshot of the final state, with every run, its model and cost, the task graph, and the agents' traces and prompts. Local paths and my email address are removed. It is large (about 50 MB of traces), and traces load when you open a run.</p>
+
         <h2>What I learned</h2>
         <ol>
             <li><strong>Verification is what makes it work.</strong> Every task had a worker and a separate verifier with the acceptance criteria. A failed review got one retry with the verifier's notes, and a second failure came to me. Without this step, mistakes pile up faster than you can read the diffs.</li>
