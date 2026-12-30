@@ -174,6 +174,14 @@
                     <p class="project-summary">A Firefox extension that makes dialogue in video easier to hear. I distilled Bandit v2 (37M parameters) into a 147K-parameter causal network that separates dialogue, music and effects live on the CPU, so the listener sets each level. Raising dialogue and lowering the background cuts the English Whisper word error rate from 40.7% to 38.0%.</p>
                     <details class="project-details"><summary>Model and evaluation</summary><p>One GTCRN-style network per stem, trained on English and German Divide and Remaster v3 clips with combined teacher and ground-truth targets. It processes 16 ms hops in an AudioWorklet and a WebAssembly worker, using about 11% of one CPU core. Dialogue SI-SDR on real films (CineAudioDB, sum of stems): 3.0 dB, against −2.0 dB unprocessed and 6.3 dB for the teacher.</p></details>
                 </article>
+                <article class="project" id="p-walks">
+                    <p class="stat misprint" data-text="81 cities">81 cities</p>
+                    <p class="stat-label">live audio tours, built in ten days by coding agents</p>
+                    <h3><a href="https://historylane.pages.dev/welcome/" target="_blank" rel="noopener">Walks</a>: audio walking tours, built with coding agents</h3>
+                    <p class="project-meta">Own project · December 2026 · Expo, Python, Kokoro TTS, multi-agent orchestration</p>
+                    <p class="project-summary">An audio walking-tour app, live for 81 cities in 42 countries. Stories are written by language models from Wikipedia and OpenStreetMap, cite their sources and are voiced locally with Kokoro TTS. I built it in ten days with an orchestrator of coding agents: Haiku, Sonnet and Opus workers, with an Opus verifier on every task.</p>
+                    <details class="project-details"><summary>Build and lessons</summary><p>715 stories and about 2,000 minutes of audio, self-hosted vector maps, Expo web app and Python pipeline. 1,884 agent runs and 356 merged tasks, each in its own git worktree behind automatic checks and a verifier. Setup, screenshots and lessons learnt: <a href="blog/walks-agents-lessons.html">blog post</a>.</p></details>
+                </article>
                 <article class="project" id="p-vlm3d">
                     <p class="stat misprint" data-text="3× 1st">3× 1st</p>
                     <p class="stat-label">FAU team awards, plus a 2nd · VLM3D 2026</p>

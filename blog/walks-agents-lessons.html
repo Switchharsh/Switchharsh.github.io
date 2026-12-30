@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Walks, an audio walking-tour app for 81 cities, was built in ten days by a team of coding agents. What the setup looked like and what I learned.">
+    <meta name="theme-color" content="#fbcb02">
+    <link rel="canonical" href="https://switchharsh.github.io/blog/walks-agents-lessons.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Ten days, 1,884 agent runs, 81 cities: lessons from building Walks with agents">
+    <meta property="og:image" content="https://switchharsh.github.io/images/blog/walks-agent-graph-1600.webp">
+    <title>Lessons from building Walks with coding agents — Harsh Khandelwal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,400&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="wall">
+        <header class="site-header shell">
+            <a class="brand" href="../index.html">H.K.</a>
+            <nav class="nav" aria-label="Primary navigation">
+                <a href="../index.html">Home</a>
+                <a href="index.html">Blog</a>
+            </nav>
+        </header>
+    </div>
+
+    <main class="section shell post">
+        <p class="post-date"><time datetime="2026-12-31">31 December 2026</time></p>
+        <h1 class="post-title">Ten days, 1,884 agent runs, 81 cities</h1>
+
+        <p class="lead">In my <a href="prayer-agent.html">last post</a> the orchestrator had finished 30 runs. Ten days after the first commit, the app is live: <a href="https://historylane.pages.dev/welcome/" target="_blank" rel="noopener">Walks</a>, self-guided audio walking tours in 81 cities across 42 countries. Here is how it was built and what I would keep.</p>
+
+        <figure class="post-figure">
+            <a href="https://historylane.pages.dev/welcome/" target="_blank" rel="noopener">
+                <img src="../images/blog/walks-app.webp" width="1440" height="900" loading="lazy" alt="Walks welcome page: 'Put your phone in your pocket and let the city tell you its stories.' with buttons 'Play a free story' and 'Choose a city', and a sample story for Nuremberg Castle.">
+            </a>
+            <figcaption>The live web app. Click to open it.</figcaption>
+        </figure>
+
+        <h2>What the app does</h2>
+        <p>You pick a city, put your earphones in and walk. Each stop has a short and a long story. The places come from OpenStreetMap, the facts from Wikipedia and Wikidata, and every story lists its sources. The stories are written by language models from those sources and voiced locally on my laptop GPU with Kokoro TTS: 715 stories and about 2,000 minutes of audio. Maps are self-hosted vector tiles, so no public tile servers are involved.</p>
+
+        <h2>How it was built</h2>
+        <p>A background orchestrator ran headless coding agents, each in its own git worktree, from a queue of small tasks with dependencies. Three models did different jobs: Haiku for simple tasks and bulk content, Sonnet for normal feature work and reviews, and Opus for planning and for verifying every finished task. A task was merged only after the automatic checks passed and the Opus verifier approved the diff against the task's acceptance criteria. Only the orchestrator could merge and push.</p>
+        <p>In total: 1,004 commits, 1,884 agent runs, 356 of 515 tasks merged (67 more done without a merge, 90 cancelled), and about 1,670 credits.</p>
+
+        <figure class="post-figure">
+            <a href="../images/blog/walks-agent-graph.webp" target="_blank" rel="noopener">
+                <img src="../images/blog/walks-agent-graph-1600.webp" width="1600" height="693" loading="lazy" alt="Part of the task graph from the orchestrator dashboard: tasks such as editor-api, w2-dev-server, ui-foundation, narrate-erlangen, run-delhi and p-landing, all marked merged, connected by dependency and created-by edges. Borders show the model: blue for Haiku, purple for Sonnet.">
+            </a>
+            <figcaption>A section of the task graph (303 tasks in the full view). Border colour shows the model: blue Haiku, purple Sonnet. Solid lines are dependencies, dashed lines show which planning run created a task.</figcaption>
+        </figure>
+
+        <h2>What I learned</h2>
+        <ol>
+            <li><strong>Verification is what makes it work.</strong> Every task had a worker and a separate verifier with the acceptance criteria. A failed review got one retry with the verifier's notes, and a second failure came to me. Without this step, mistakes pile up faster than you can read the diffs.</li>
+            <li><strong>The dependency graph sets the speed, not the number of agents.</strong> The shared data schema blocked most other work, so the first wave was small however many agents I allowed. Splitting work into tasks that touch different files mattered more than raising the limit.</li>
+            <li><strong>For bulk content, a plain model call beats an agent.</strong> An agent loop explores, reads files and retries, which bulk story writing does not need. Replacing it with one model call per batch of stops, a tolerant parser and per-stop retries brought the cost to about 0.1 credits per stop.</li>
+            <li><strong>Measure before choosing the expensive model.</strong> A review of the first scaling wave found Haiku good enough for writing stories, with Sonnet reviewing them. That decision came from reading the output, not from assumptions.</li>
+            <li><strong>Automatic validation checks format, not facts.</strong> The validator caught broken files but not a flattened date or two conflicting heights placed side by side in one sentence. Fact-checking still needed a person reading the sources.</li>
+            <li><strong>Agents need a shared memory, and it drifts.</strong> A short memory file with key facts and pitfalls was read by every worker and compacted every 30 runs. Even so, plan and status files lagged behind the code, so the rule became: trust git and the code over the notes.</li>
+            <li><strong>Guardrails are worth their friction.</strong> Agents could only write inside the project folder, could not delete outside it and could never push. The guard was sometimes too strict, for example treating any <code>&gt;</code> in a command as a file redirect, but I could leave the agents running overnight.</li>
+            <li><strong>Keep people at the gates.</strong> Listening to the voices, deciding what is sensitive and approving content for publication stayed with me. The agents did the work in between.</li>
+        </ol>
+
+        <figure class="post-figure">
+            <a href="../images/blog/walks-agent-dashboard.webp" target="_blank" rel="noopener">
+                <img src="../images/blog/walks-agent-dashboard-1600.webp" width="1600" height="952" loading="lazy" alt="Orchestrator dashboard overview: 1,884 runs finished, 356 of 515 tasks merged, 0 failed or blocked, 1,669.24 credits used. Panels show agents running at once (peak 7), credits by model over the last day, runs by status (293 success, 7 error) and task progress.">
+            </a>
+            <figcaption>The dashboard after the final runs. The panels below the totals cover the last day of the log.</figcaption>
+        </figure>
+
+        <p>And yes, the prayer agent kept running until the end.</p>
+
+        <p class="post-back"><a href="index.html">← All posts</a></p>
+    </main>
+
+    <footer class="site-footer shell"><span>Harsh Khandelwal</span><span>2026</span></footer>
+</body>
+</html>
